@@ -78,7 +78,7 @@ void BattMonitor::timerCallback() {
   int capacity = 0;
   if (state == BATT_CHARGING || state == BATT_DISCHARGING) {
     capacity = readBattCapacity();
-    // If negative returned, we failed to read capcity, fall back to unknown state
+    // If negative returned, we failed to read capacity, fall back to unknown state
     if (capacity < 0) {
       state = BATT_UNKNOWN;
       capacity = 0;

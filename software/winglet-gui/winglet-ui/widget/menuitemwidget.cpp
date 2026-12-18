@@ -42,7 +42,9 @@ MenuItemWidget::~MenuItemWidget() {
 }
 
 void MenuItemWidget::regenSize() {
-  if (blank()) return;
+  if (blank()) {
+    return;
+  }
 
   int maxWidth = maxContentsWidth;
 
@@ -61,7 +63,9 @@ void MenuItemWidget::regenSize() {
   QSize labelSize = computeTextLabelSize(maxWidth);
   textLabel->resize(labelSize);
   textLabel->setFixedSize(labelSize);
-  if (maxWidth > 0) textLabel->maxContentsWidth = maxWidth;
+  if (maxWidth > 0) {
+    textLabel->maxContentsWidth = maxWidth;
+  }
 
   QSize secondLineSize = computeSecondLineSize(secondLineOpacityEffect->opacity() > 0, maxWidth);
   if (!secondLineSize.isEmpty()) {
@@ -79,7 +83,9 @@ void MenuItemWidget::regenSize() {
 QSize MenuItemWidget::computeSize(bool showSecondLine, int fontPointSize) {
   int maxWidth = maxContentsWidth;
   QSize iconSize = computeIconSize();
-  if (!iconSize.isEmpty()) maxWidth -= iconSize.width() + iconTextSpacing;
+  if (!iconSize.isEmpty()) {
+    maxWidth -= iconSize.width() + iconTextSpacing;
+  }
 
   QSize secondLineSize = computeSecondLineSize(showSecondLine, maxWidth);
   return computeSize(computeTextLabelSize(maxWidth, fontPointSize), iconSize, secondLineSize);
@@ -125,8 +131,12 @@ QSize MenuItemWidget::computeIconSize() {
 }
 
 QSize MenuItemWidget::computeSecondLineSize(bool canShowSecondLine, int maxWidth) {
-  if (secondLineLabel->text().isEmpty()) return {};
-  if (!canShowSecondLine) return {};
+  if (secondLineLabel->text().isEmpty()) {
+    return {};
+  }
+  if (!canShowSecondLine) {
+    return {};
+  }
   QSize size = secondLineLabel->calcSingleLineSize(maxWidth);
   size.rwidth()++;  // Add single pixel to size so we don't get weird rendering bugs
   return size;
@@ -156,10 +166,11 @@ void MenuItemWidget::overrideForegroundRole(QPalette::ColorRole role) { textLabe
 void MenuItemWidget::resetForegroundRole() { textLabel->setForegroundRole(QPalette::HighlightedText); }
 
 void ResizableLabel::setFontSize(float pointSizeF) {
-  if (fontSize() == pointSizeF)
+  if (fontSize() == pointSizeF) {
     return;
-  else if (pointSizeF < 1)
+  } else if (pointSizeF < 1) {
     pointSizeF = 1;
+  }
 
   QFont newFont = font();
   newFont.setPointSizeF(pointSizeF);

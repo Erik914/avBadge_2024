@@ -71,7 +71,9 @@ void Clock::hideEvent(QHideEvent* ev) {
   (void)ev;
 
   // On leave, if they changed the clock show settings, apply it to settings
-  if (clockShowSeconds != WingletGUI::inst->settings.clockShowSeconds()) WingletGUI::inst->settings.setClockShowSeconds(clockShowSeconds);
+  if (clockShowSeconds != WingletGUI::inst->settings.clockShowSeconds()) {
+    WingletGUI::inst->settings.setClockShowSeconds(clockShowSeconds);
+  }
 }
 
 void Clock::beginHide() {
@@ -97,24 +99,37 @@ void Clock::animationFinished() {
 }
 
 void Clock::keyPressEvent(QKeyEvent* ev) {
-  // Handle return, but only if not in part of konami sequence
-  if (ev->key() == Qt::Key::Key_B) {
-    beginHide();
-  } else if (ev->key() == Qt::Key::Key_A || ev->key() == Qt::Key::Key_Return) {
-    clockShowSeconds = !clockShowSeconds;
-    showTime();
-  } else {
-    ev->ignore();
+  switch (ev->key()) {
+    case Qt::Key::Key_B:
+      beginHide();
+      break;
+    case Qt::Key::Key_A:
+    case Qt::Key::Key_Return:
+      clockShowSeconds = !clockShowSeconds;
+      showTime();
+      break;
+    default:
+      ev->ignore();
   }
 }
 
 void Clock::showTime() {
-  QString time;
-  if (clockShowSeconds)
-    time = QDateTime::currentDateTime().toString("hh:mm:ss");
-  else
-    time = QDateTime::currentDateTime().toString("hh:mm");
-  clockLabel->setText(time);
+  QString format;
+  if (clockShowSeconds) {
+    if (WingletGUI::inst->settings.timeFormat12hr()) {
+      format = QDateTime::currentDateTime().toString("h:mm:ss AP");
+    } else {
+      format = QDateTime::currentDateTime().toString("hh:mm:ss");
+    }
+  } else {
+    if (WingletGUI::inst->settings.timeFormat12hr()) {
+      format = QDateTime::currentDateTime().toString("h:mm AP");
+    } else {
+      format = QDateTime::currentDateTime().toString("hh:mm");
+    }
+  }
+
+  clockLabel->setText(format);
 }
 
 }  // namespace WingletUI

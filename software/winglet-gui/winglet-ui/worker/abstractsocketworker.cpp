@@ -22,7 +22,9 @@ AbstractSocketWorker::AbstractSocketWorker(QThread* ownerThread) {
 }
 
 AbstractSocketWorker::~AbstractSocketWorker() {
-  if (socket->state() != QAbstractSocket::UnconnectedState) socket->abort();
+  if (socket->state() != QAbstractSocket::UnconnectedState) {
+    socket->abort();
+  }
   delete socket;
   delete timeoutTimer;
   delete reconnectTimer;
@@ -54,15 +56,17 @@ void AbstractSocketWorker::socketConnected() {
 }
 
 void AbstractSocketWorker::writeData(const char* msg) {
-  if (socket->state() == QAbstractSocket::ConnectedState) socket->write(msg, strlen(msg));
+  if (socket->state() == QAbstractSocket::ConnectedState) {
+    socket->write(msg, strlen(msg));
+  }
 }
 
 void AbstractSocketWorker::socketDataReady() {
   while (socket->canReadLine()) {
     QString line = socket->readLine();
-    if (line.length() > 0)
+    if (line.length() > 0) {
       handleLine(line);
-    else {
+    } else {
       qWarning("AbstractSocketWorker::socketDataReady: Failed to read line!");
       socket->abort();
     }

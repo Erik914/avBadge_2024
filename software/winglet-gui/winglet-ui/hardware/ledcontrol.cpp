@@ -24,7 +24,9 @@ LedControl::LedControl(QObject* parent, const char* fifoPath) : QObject{parent} 
 }
 
 LedControl::~LedControl() {
-  if (fifoFd >= 0) close(fifoFd);
+  if (fifoFd >= 0) {
+    close(fifoFd);
+  }
 }
 
 // ========================================
@@ -47,7 +49,9 @@ double LedControl::ledToAngle(uint led) {
 }
 
 void LedControl::sendFifoCmd(const QString& cmd) {
-  if (fifoFd < 0) return;
+  if (fifoFd < 0) {
+    return;
+  }
 
   QByteArray cmdEncoded = cmd.toLatin1();
   int ret = write(fifoFd, cmdEncoded.constData(), cmdEncoded.size() + 1);  // Can do this since data is null terminated when we convert from string

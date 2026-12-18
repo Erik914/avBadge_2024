@@ -28,12 +28,13 @@ class WifiPSKValidator : public QValidator {
     posOut = 0;
 
     size_t msgLen = msg.length();
-    if (msgLen == 0 || (msgLen >= 8 && msgLen <= 63))
+    if (msgLen == 0 || (msgLen >= 8 && msgLen <= 63)) {
       return Acceptable;
-    else if (msgLen < 8)
+    } else if (msgLen < 8) {
       return Intermediate;
-    else
+    } else {
       return Invalid;
+    }
   }
 };
 
@@ -158,7 +159,7 @@ void SettingsMenu::showEvent(QShowEvent* event) {
           kbd->setValidator(validator);
           kbd->setValidatorFailedMsg("PSK must be between 8-63 characters");
           kbd->setMaxLength(63);  // PSK max length of 63 letters
-          connect(kbd, SIGNAL(entryComplete(QString)), this, SLOT(cicularKbdTextEntered(QString)));
+          connect(kbd, SIGNAL(entryComplete(QString)), this, SLOT(circleKbdTextEntered(QString)));
           WingletGUI::inst->addWidgetOnTop(kbd);
           return;
         } else {
@@ -182,8 +183,7 @@ void SettingsMenu::showEvent(QShowEvent* event) {
 
     case ACTION_STATE_COLD_BOOT_GPS_CONFIRM:
       if (selectedMsgboxBtnIdx == 0) {  // Yes button clicked
-        int ret = system("echo -e \"\\$PCAS10,2*1E\r\n\" > /dev/gnss0");
-        if (!ret) {
+        if (!system("echo -e \"\\$PCAS10,2*1E\r\n\" > /dev/gnss0")) {
           WingletGUI::inst->showMessageBox("Please place badge by a window until GPS has position lock", "Almanac Cleared");
           actionState = ACTION_STATE_MSGBOX_RETURN;
           return;
@@ -215,7 +215,7 @@ void SettingsMenu::showEvent(QShowEvent* event) {
   menuWidget->show();
 }
 
-void SettingsMenu::cicularKbdTextEntered(QString val) {
+void SettingsMenu::circleKbdTextEntered(QString val) {
   if (actionState == ACTION_STATE_GET_DISCORD_USERNAME) {
     QFile file(DISCORD_USERNAME_FILE);
     if (file.open(QIODevice::ReadWrite | QIODevice::Truncate)) {
@@ -242,8 +242,7 @@ void SettingsMenu::selectorIndexSelected(QModelIndex index) {
   } else if (actionState == ACTION_STATE_MANAGE_NETWORKS_RETURN) {
     QVariant actionVariant = index.data(Qt::UserRole);
     if (actionVariant.type() == QVariant::Int) {
-      int actionEnum = actionVariant.toInt();
-      if (actionEnum == KnownNetworksModel::FORGET_NETWORK) {
+      if (actionVariant.toInt() == KnownNetworksModel::FORGET_NETWORK) {
         WingletGUI::inst->wifiMon->removeNetwork(index.internalId());
       }
     }
@@ -260,7 +259,7 @@ void SettingsMenu::selectorIndexSelected(QModelIndex index) {
 void SettingsMenu::menuExitRequested() {
   if (isCanardSettings && WingletGUI::inst->saoMonitor->canard->settings->needsSave()) {
     auto msgbox = new MessageBox(WingletGUI::inst);
-    msgbox->setMessageText("Settiings have been changed! Would you like to commit them to the device?");
+    msgbox->setMessageText("Settings have been changed! Would you like to commit them to the device?");
     msgbox->setTitleText("Confirm Save");
     QStringList myBtns;
     myBtns << "Save";
@@ -339,7 +338,7 @@ void SettingsMenu::menuItemSelected(QModelIndex index) {
       kbd->setAllowEmptyInput(kbd->allowEmptyInput());
       kbd->setValue(textEntry->value());
 
-      connect(kbd, SIGNAL(entryComplete(QString)), this, SLOT(cicularKbdTextEntered(QString)));
+      connect(kbd, SIGNAL(entryComplete(QString)), this, SLOT(circleKbdTextEntered(QString)));
       WingletGUI::inst->addWidgetOnTop(kbd);
       return;
     } else if (auto actionEntry = dynamic_cast<SettingsActionEntry*>(settingsEntry)) {
@@ -365,7 +364,7 @@ void SettingsMenu::menuItemSelected(QModelIndex index) {
           kbd->setMaxLength(32);
           kbd->setValidator(new QRegExpValidator(discord_regexp, kbd));
           kbd->setValidatorFailedMsg("Input is not a valid Discord Username");
-          connect(kbd, SIGNAL(entryComplete(QString)), this, SLOT(cicularKbdTextEntered(QString)));
+          connect(kbd, SIGNAL(entryComplete(QString)), this, SLOT(circleKbdTextEntered(QString)));
           WingletGUI::inst->addWidgetOnTop(kbd);
           return;
         case AppSettings::ACTION_MANAGE_WIFI_NETWORKS: {
@@ -379,7 +378,7 @@ void SettingsMenu::menuItemSelected(QModelIndex index) {
           if (model->rowCount() == 0) {
             delete model;
             actionState = ACTION_STATE_MSGBOX_RETURN;
-            WingletGUI::inst->showMessageBox("There are no saved wifi networks at this time.", "No Networks");
+            WingletGUI::inst->showMessageBox("There are no saved WiFi networks at this time.", "No Networks");
             return;
           } else {
             actionState = ACTION_STATE_MANAGE_NETWORKS_RETURN;
@@ -402,7 +401,7 @@ void SettingsMenu::menuItemSelected(QModelIndex index) {
             kbd->setTitle("Manual WiFi Entry");
             kbd->setPrompt("Enter Network SSID:");
             kbd->setMaxLength(32);  // SSIDs have a max length of 32 bytes
-            connect(kbd, SIGNAL(entryComplete(QString)), this, SLOT(cicularKbdTextEntered(QString)));
+            connect(kbd, SIGNAL(entryComplete(QString)), this, SLOT(circleKbdTextEntered(QString)));
             WingletGUI::inst->addWidgetOnTop(kbd);
             return;
           }

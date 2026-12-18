@@ -153,7 +153,7 @@ void WifiMonitor::asyncReadReady(QSocketDescriptor socket, QSocketNotifier::Type
         m_scanInProgress = false;
 
         // Clear our copy of scan results state as the scan results have changed
-        m_scanResultsNeedsRedout = true;
+        m_scanResultsNeedsReadout = true;
         m_scanResetReadout = true;
 
         emit scanResultsChanged();
@@ -193,7 +193,7 @@ bool WifiMonitor::tryConnectWpa() {
     goto error_network_rescan;
   }
 
-  m_scanResultsNeedsRedout = true;  // Scan results will need to be refreshed from wpa supplicant
+  m_scanResultsNeedsReadout = true;  // Scan results will need to be refreshed from wpa supplicant
 
   return true;
 
@@ -232,21 +232,29 @@ void WifiMonitor::disconnectWpa() {
   m_networkId = -1;
 
   reportNewWifiState(WIFI_OFF, -1);
-  if (needsNetworkIdEmit) emit networkIdChanged(m_networkId);
+  if (needsNetworkIdEmit) {
+    emit networkIdChanged(m_networkId);
+  }
   emit networkListChanged();
 
   m_scanInProgress = false;
-  m_scanResultsNeedsRedout = false;  // Disconnected so we don't need to readout (it'll always be empty)
+  m_scanResultsNeedsReadout = false;  // Disconnected so we don't need to readout (it'll always be empty)
   bool needsScanResultsEmit = !m_scanResults.empty();
   m_scanResults.clear();
-  if (needsScanResultsEmit) emit scanResultsChanged();
+  if (needsScanResultsEmit) {
+    emit scanResultsChanged();
+  }
 }
 
 bool WifiMonitor::xferRequest(const char* req, bool ignoreMsgOverflow) {
-  if (!wpaCtrl) return false;
+  if (!wpaCtrl) {
+    return false;
+  }
 
   size_t rxLen = rxBufLen;
-  if (ignoreMsgOverflow) rxLen--;
+  if (ignoreMsgOverflow) {
+    rxLen--;
+  }
 
   int ret = wpa_ctrl_request(wpaCtrl, req, strlen(req), rxBuf, &rxLen, NULL);
   if (ret) {
@@ -257,10 +265,7 @@ bool WifiMonitor::xferRequest(const char* req, bool ignoreMsgOverflow) {
     return false;
   }
 
-  if (rxLen >= rxBufLen)
-    rxBuf[rxBufLen - 1] = 0;
-  else
-    rxBuf[rxLen] = 0;
+  rxBuf[rxLen >= rxBufLen ? rxBufLen - 1 : rxLen] = 0;
   return true;
 }
 
@@ -313,13 +318,21 @@ void WifiMonitor::addOpenNetworkInThread(QString ssid) {
   }
 
   QString ssidEscaped = ssid.replace("\\", "\\\\").replace("\"", "\\\"");
-  if (!issueSimpleRequest(QString("SET_NETWORK %1 ssid \"%2\"").arg(newNetworkId).arg(ssidEscaped))) return;
+  if (!issueSimpleRequest(QString("SET_NETWORK %1 ssid \"%2\"").arg(newNetworkId).arg(ssidEscaped))) {
+    return;
+  }
 
-  if (!issueSimpleRequest(QString("SET_NETWORK %1 key_mgmt NONE").arg(newNetworkId))) return;
+  if (!issueSimpleRequest(QString("SET_NETWORK %1 key_mgmt NONE").arg(newNetworkId))) {
+    return;
+  }
 
-  if (!issueSimpleRequest(QString("ENABLE_NETWORK %1").arg(newNetworkId))) return;
+  if (!issueSimpleRequest(QString("ENABLE_NETWORK %1").arg(newNetworkId))) {
+    return;
+  }
 
-  if (!issueSimpleRequest("SAVE_CONFIG")) return;
+  if (!issueSimpleRequest("SAVE_CONFIG")) {
+    return;
+  }
 }
 
 void WifiMonitor::addProtectedNetworkInThread(QString ssid, QString psk) {
@@ -336,18 +349,28 @@ void WifiMonitor::addProtectedNetworkInThread(QString ssid, QString psk) {
   }
 
   QString ssidEscaped = ssid.replace("\"", "\\\"");
-  if (!issueSimpleRequest(QString("SET_NETWORK %1 ssid \"%2\"").arg(newNetworkId).arg(ssidEscaped))) return;
+  if (!issueSimpleRequest(QString("SET_NETWORK %1 ssid \"%2\"").arg(newNetworkId).arg(ssidEscaped))) {
+    return;
+  }
 
   QString pskEscaped = psk.replace("\\", "\\\\").replace("\"", "\\\"");
-  if (!issueSimpleRequest(QString("SET_NETWORK %1 psk \"%2\"").arg(newNetworkId).arg(pskEscaped))) return;
+  if (!issueSimpleRequest(QString("SET_NETWORK %1 psk \"%2\"").arg(newNetworkId).arg(pskEscaped))) {
+    return;
+  }
 
-  if (!issueSimpleRequest(QString("ENABLE_NETWORK %1").arg(newNetworkId))) return;
+  if (!issueSimpleRequest(QString("ENABLE_NETWORK %1").arg(newNetworkId))) {
+    return;
+  }
 
-  if (!issueSimpleRequest("SAVE_CONFIG")) return;
+  if (!issueSimpleRequest("SAVE_CONFIG")) {
+    return;
+  }
 }
 
 void WifiMonitor::removeNetworkInThread(int networkId) {
-  if (!issueSimpleRequest(QString("REMOVE_NETWORK %1").arg(networkId))) return;
+  if (!issueSimpleRequest(QString("REMOVE_NETWORK %1").arg(networkId))) {
+    return;
+  }
   issueSimpleRequest("SAVE_CONFIG");
 }
 
@@ -355,7 +378,9 @@ void WifiMonitor::scanNetworks() { emit doScanNetworks(QPrivateSignal()); }
 
 void WifiMonitor::scanNetworksInThread() {
   // No need to issue scan if we're already scanning
-  if (m_scanInProgress) return;
+  if (m_scanInProgress) {
+    return;
+  }
 
   m_scanInProgress = true;
   if (!issueSimpleRequest("SCAN")) {
@@ -384,17 +409,19 @@ bool WifiMonitor::refreshNetworkList() {
   networkMap.clear();
 
   // TODO: You can probably switch this over to get_network followed by an ID to enumerate all (allows you to get other fields like disabled or if a psk is set)
-  if (!xferRequest("LIST_NETWORKS", true)) return false;
+  if (!xferRequest("LIST_NETWORKS", true)) {
+    return false;
+  }
 
   start = strchr(rxBuf, '\n');
-  if (start == NULL) return false;
+  if (start == NULL) {
+    return false;
+  }
   start++;
 
   while (*start) {
-    //        bool last = false;
     end = strchr(start, '\n');
     if (end == NULL) {
-      //            last = true;
       end = start;
       while (end[0] && end[1]) end++;
     }
@@ -402,22 +429,29 @@ bool WifiMonitor::refreshNetworkList() {
 
     id = start;
     ssid = strchr(id, '\t');
-    if (ssid == NULL) break;
+    if (ssid == NULL) {
+      break;
+    }
     *ssid++ = '\0';
     bssid = strchr(ssid, '\t');
-    if (bssid == NULL) break;
+    if (bssid == NULL) {
+      break;
+    }
     *bssid++ = '\0';
     flags = strchr(bssid, '\t');
-    if (flags == NULL) break;
+    if (flags == NULL) {
+      break;
+    }
     *flags++ = '\0';
 
     // TODO: Do we want to hide disabled networks? (also this logic is incorrect for detecting disabled networks)
-    //        if (strstr(flags, "[DISABLED][P2P-PERSISTENT]")) {
-    //            if (last)
-    //                break;
-    //            start = end + 1;
-    //            continue;
-    //        }
+    // if (strstr(flags, "[DISABLED][P2P-PERSISTENT]")) {
+    //   if (last) {
+    //     break;
+    //   }
+    //   start = end + 1;
+    //   continue;
+    // }
 
     bool idConvOkay;
     int idVal = QString(id).toUInt(&idConvOkay);
@@ -427,20 +461,26 @@ bool WifiMonitor::refreshNetworkList() {
     networkMap.insert(idVal, ssid);
 
     start = end + 1;
-    if (*start && strchr(start, '\n')) continue;
+    if (*start && strchr(start, '\n')) {
+      continue;
+    }
 
     /* avoid race conditions */
     QThread::msleep(200);
     QString cmd("LIST_NETWORKS LAST_ID=");
     cmd.append(id);
-    if (!xferRequest(cmd.toLatin1().data(), true)) break;
+    if (!xferRequest(cmd.toLatin1().data(), true)) {
+      break;
+    }
 
     start = strchr(rxBuf, '\n');
-    if (!start) break;
+    if (!start) {
+      break;
+    }
     start++;
   }
 
-  m_scanResultsNeedsRedout = true;  // Needs rescan as the network list changed causing known to be invalid
+  m_scanResultsNeedsReadout = true;  // Needs rescan as the network list changed causing known to be invalid
   emit networkListChanged();
 
   return true;
@@ -472,12 +512,8 @@ void WifiMonitor::pollTimerCallback() {
     if (*itr == "SCANNING" || *itr == "DISCONNECTED" || *itr == "INACTIVE" || *itr == "INTERFACE_DISABLED") {
       state = WIFI_DISCONNECTED;
     } else if (*itr == "COMPLETED") {
-      if (statusMap->contains("ip_address")) {
-        // Only show connected if we got an IP address
-        state = WIFI_CONNECTED;
-      } else {
-        state = WIFI_CONNECTING;
-      }
+      // Only show connected if we got an IP address
+      state = statusMap->contains("ip_address") ? WIFI_CONNECTED : WIFI_CONNECTING;
     } else {
       // Fall back to all other states connecting
       state = WIFI_CONNECTING;
@@ -499,7 +535,9 @@ void WifiMonitor::pollTimerCallback() {
       needsNetIdEmit = (m_networkId != -1);
       m_networkId = -1;
     }
-    if (needsNetIdEmit) emit networkIdChanged(m_networkId);
+    if (needsNetIdEmit) {
+      emit networkIdChanged(m_networkId);
+    }
 
     if (state == WIFI_CONNECTING || state == WIFI_CONNECTED) {
       if (!xferRequest("SIGNAL_POLL")) {
@@ -514,8 +552,12 @@ void WifiMonitor::pollTimerCallback() {
           signalLevel = itr->toInt(&okay);
           if (okay) {
             signalLevel = 2 * (100 + signalLevel);
-            if (signalLevel > 100) signalLevel = 100;
-            if (signalLevel < 0) signalLevel = 0;
+            if (signalLevel > 100) {
+              signalLevel = 100;
+            }
+            if (signalLevel < 0) {
+              signalLevel = 0;
+            }
           } else {
             signalLevel = -1;
           }
@@ -534,7 +576,9 @@ void WifiMonitor::pollTimerCallback() {
 
 void WifiMonitor::refreshScanResultsInThread() {
   // Don't need to run if readout isn't needed or a readout is already underway
-  if (!m_scanResultsNeedsRedout || m_scanReadoutInProgress) return;
+  if (!m_scanResultsNeedsReadout || m_scanReadoutInProgress) {
+    return;
+  }
 
   m_scanReadoutInProgress = true;
 
@@ -553,7 +597,7 @@ void WifiMonitor::refreshScanResultsInThread() {
         continue;
       }
 
-      // Retreive the scan data
+      // Retrieve the scan data
       QMap<QString, QString> bssEntry;
       QMap<QString, QString>::const_iterator itr;
       if (!decodePropertyString(rxBuf, &bssEntry)) {
@@ -586,10 +630,11 @@ void WifiMonitor::refreshScanResultsInThread() {
         continue;
       }
       signalStrength = 2 * (100 + signalStrength);
-      if (signalStrength > 100)
+      if (signalStrength > 100) {
         signalStrength = 100;
-      else if (signalStrength < 0)
+      } else if (signalStrength < 0) {
         signalStrength = 0;
+      }
 
       // Decode security flags
       itr = bssEntry.constFind("flags");
@@ -625,16 +670,17 @@ void WifiMonitor::refreshScanResultsInThread() {
     scanResultsLocal.push_back(itr);
   }
   std::sort(scanResultsLocal.begin(), scanResultsLocal.end(), [](const WifiScanResult& v1, const WifiScanResult& v2) {
-    if (v1.signalStrength == v2.signalStrength)
+    if (v1.signalStrength == v2.signalStrength) {
       return v1.ssid > v2.ssid;  // Must have strict weak ordering, fall back to ssid if signal strengths equal
-    else
+    } else {
       return v1.signalStrength > v2.signalStrength;
+    }
   });
 
   // Write results to shared variable
   m_scanResultsMutex.lock();
   m_scanResults = scanResultsLocal;
-  m_scanResultsNeedsRedout = false;
+  m_scanResultsNeedsReadout = false;
   m_scanReadoutInProgress = false;
   m_scanResultsMutex.unlock();
   m_scanResultsReadyWait.notify_all();
@@ -645,7 +691,7 @@ QList<WifiScanResult> WifiMonitor::getScanResults() {
   // This is primarily done so that we don't read out scan results unless there is a pending request for them
   // This prevents cases where we waste CPU reading out scan results when nobody needs them
   m_scanResultsMutex.lock();
-  while (m_scanResultsNeedsRedout) {
+  while (m_scanResultsNeedsReadout) {
     emit doRefreshScanResults(QPrivateSignal());
     m_scanResultsReadyWait.wait(&m_scanResultsMutex);
   }

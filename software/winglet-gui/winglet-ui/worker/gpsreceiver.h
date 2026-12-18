@@ -25,7 +25,6 @@ struct GPSReading {
 
 struct Satellite {
   // From --GSV, both GPS and Beidou
-  int numSatField = 0;
   qint32 svid = 0;
   int elev = 0;
   int azim = 0;

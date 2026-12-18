@@ -19,11 +19,12 @@ const static std::map<int, int> mapValue = {{9, 11},    {27, 12},   {45, 13},   
 // const static rgb offColor = {};
 
 Compass::Compass(QWidget* parent) : QWidget{parent} {
-  label = new QLabel(this);
-  label->setGeometry(0, 0, 480, 480);
+  setGeometry(0, 0, 480, 480);
+  basicCompass << QPoint(0, -40) << QPoint(-30, 30) << QPoint(0, 0) << QPoint(30, 30);
+  planeCompass << QPoint(0, -100) << QPoint(0, -80) << QPoint(10, -40) << QPoint(70, 0) << QPoint(70, 10) << QPoint(10, 0) << QPoint(8, 55) << QPoint(30, 70)
+               << QPoint(30, 85) << QPoint(0, 70) << QPoint(-30, 85) << QPoint(-30, 70) << QPoint(-8, 55) << QPoint(-10, 0) << QPoint(-70, 10) << QPoint(-70, 0)
+               << QPoint(-10, -40) << QPoint(0, -80);
 }
-
-Compass::~Compass() { delete label; }
 
 void Compass::hideEvent(QHideEvent* ev) {
   (void)ev;
@@ -33,63 +34,29 @@ void Compass::hideEvent(QHideEvent* ev) {
 void Compass::paintEvent(QPaintEvent* pEvent) {
   (void)pEvent;
 
-  QPixmap* pix = new QPixmap(480, 480);  /// in reality is 480,480
-  QPainter* painter = new QPainter(pix);
-  painter->setBrush(Qt::black);
-  painter->drawRect(0, 0, 480, 480);
+  QPainter painter(this);
+  painter.fillRect(rect(), Qt::black);
 
-  // draw backgound first
-  QPoint point = QPoint(0, 0);
-  painter->drawImage(point, QImage(":/images/CompasPath.svg"));
+  // draw background first
+  painter.drawImage(0, 0, QImage(":/images/CompassPath.svg"));
   QPen pen(Qt::red);
   QBrush brush;
-  painter->setBrush(Qt::SolidPattern);
+  painter.setBrush(Qt::SolidPattern);
   pen.setWidth(5);
-  painter->setPen(pen);
-
-  QPolygon poly;
-  poly << QPoint(0, -40);
-  poly << QPoint(-30, 30);
-  poly << QPoint(0, 0);
-  poly << QPoint(30, 30);
+  painter.setPen(pen);
 
   brush.setColor(Qt::red);
   brush.setStyle(Qt::SolidPattern);
-  if (planePointer == true) {
-    QPolygon planeCompass;
-    planeCompass << QPoint(0, -100);
-    planeCompass << QPoint(0, -80);
-    planeCompass << QPoint(10, -40);
-    planeCompass << QPoint(70, 0);
-    planeCompass << QPoint(70, 10);
-    planeCompass << QPoint(10, 0);
-    planeCompass << QPoint(8, 55);
-    planeCompass << QPoint(30, 70);
-    planeCompass << QPoint(30, 85);
-    planeCompass << QPoint(0, 70);
-    planeCompass << QPoint(-30, 85);
-    planeCompass << QPoint(-30, 70);
-    planeCompass << QPoint(-8, 55);
-    planeCompass << QPoint(-10, 0);
-    planeCompass << QPoint(-70, 10);
-    planeCompass << QPoint(-70, 0);
-    planeCompass << QPoint(-10, -40);
-    planeCompass << QPoint(0, -80);
-    poly = planeCompass;
-  }
+  QPolygon poly = planePointer ? planeCompass : basicCompass;
 
   QPainterPath path;
   path.addPolygon(poly);
 
-  painter->translate(240, 240);
-  painter->rotate(b);
-  painter->drawPolygon(poly);
-  painter->fillPath(path, brush);
-  painter->end();
-  label->setPixmap(*pix);
-  label->show();
-  delete painter;
-  delete pix;
+  painter.translate(240, 240);
+  painter.rotate(b);
+  painter.drawPolygon(poly);
+  painter.fillPath(path, brush);
+  painter.end();
 }
 
 void Compass::setLed(int idx, bool enable) {
@@ -98,11 +65,7 @@ void Compass::setLed(int idx, bool enable) {
     WingletGUI::inst->ledControl->clearRing();
   }
   if (oldVal != mapValue.end()) {
-    if (enable) {
-      WingletGUI::inst->ledControl->setRingLed(oldVal->second, 255, 0, 0);
-    } else {
-      WingletGUI::inst->ledControl->setRingLed(oldVal->second, 0, 0, 0);
-    }
+    WingletGUI::inst->ledControl->setRingLed(oldVal->second, enable ? 255 : 0, 0, 0);
   }
 }
 
@@ -116,14 +79,15 @@ void Compass::wheelEvent(QWheelEvent* ev) {
 
 void Compass::keyPressEvent(QKeyEvent* ev) {
   switch (ev->key()) {
-    case Qt::Key::Key_Up:
-    case Qt::Key::Key_Down:
+    case Qt::Key::Key_Left:
+    case Qt::Key::Key_Right:
       setLed(b, false);
-      b = double((int(b) + (ev->key() == Qt::Key::Key_Up ? 9 : -9)) % 360);
+      b = double((int(b) + (ev->key() == Qt::Key::Key_Right ? 9 : -9)) % 360);
       setLed(b, true);
       update();
       break;
     case Qt::Key::Key_A:
+    case Qt::Key::Key_Return:
       planePointer = !planePointer;
       update();
       break;

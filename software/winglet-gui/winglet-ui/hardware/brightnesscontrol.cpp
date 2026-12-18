@@ -23,7 +23,9 @@ BrightnessControl::BrightnessControl(QObject* parent) : QObject{parent} {
 }
 
 BrightnessControl::~BrightnessControl() {
-  if (brightnessFd >= 0) close(brightnessFd);
+  if (brightnessFd >= 0) {
+    close(brightnessFd);
+  }
 }
 
 void BrightnessControl::brightnessChanged(int value) {

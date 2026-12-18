@@ -43,28 +43,37 @@ QMap<quint32, Aircraft> ADSBReceiver::airspace() {
 void ADSBReceiver::handleLine(const QString& line) {
   QStringList query = line.trimmed().split(',');
 
-  if (query.count() != 22) return;
-  if (query[0] != "MSG") return;
+  if (query.count() != 22) {
+    return;
+  }
+  if (query[0] != "MSG") {
+    return;
+  }
 
   bool okay;
   quint32 icao24 = query[4].toUInt(&okay, 16);
-  if (!okay) return;
+  if (!okay) {
+    return;
+  }
 
   state_mutex.lock();
 
   auto entry = m_airspace.find(icao24);
-  if (entry == m_airspace.end()) entry = m_airspace.insert(icao24, {});
+  if (entry == m_airspace.end()) {
+    entry = m_airspace.insert(icao24, {});
+  }
   entry->icao24 = icao24;
 
-  uint messageType = query[1].toUInt(&okay);
-  if (!okay) goto unlock;
+  uint type = query[1].toUInt(&okay);
+  if (!okay) {
+    goto unlock;
+  }
 
-  entry->messageType = messageType;
+  entry->type = static_cast<MessageType>(type);
 
   // Set current timestamp if time not found
   if (query[8] == "") {
-    QDateTime currentTime = QDateTime::currentDateTimeUtc();
-    entry->timestamp = currentTime;
+    entry->timestamp = QDateTime::currentDateTimeUtc();
   } else  // Decode timestamp when supported
   {
     QString strTime = QString(query[8] + " " + query[9]);
@@ -73,57 +82,69 @@ void ADSBReceiver::handleLine(const QString& line) {
     entry->timestamp = last_msg;
   }
 
-  if (messageType == 1) {
+  if (type == ES_IDENT_AND_CATEGORY && query[10] != "") {
     entry->callSign = query[10];
     entry->callSignValid = true;
   }
-  if (messageType == 2 || messageType == 3 || messageType == 5 || messageType == 6 || messageType == 7) {
+  if (type == ES_SURFACE_POSITION || type == ES_AIRBORNE_POSITION || type == SURVEILLANCE_ALT || type == SURVEILLANCE_ID || type == AIR_TO_AIR) {
     int alt = query[11].toInt(&okay);
-    if (!okay) goto unlock;
+    if (!okay) {
+      goto unlock;
+    }
 
     entry->alt = alt;
     entry->altValid = true;
   }
-  if (messageType == 2 || messageType == 4) {
+  if (type == ES_SURFACE_POSITION || type == ES_AIRBORNE_VELOCITY) {
     int gndSpeed = query[12].toInt(&okay);
-    if (!okay) goto unlock;
+    if (!okay) {
+      goto unlock;
+    }
 
     int planeTrack = query[13].toFloat(&okay);
-    if (!okay) goto unlock;
+    if (!okay) {
+      goto unlock;
+    }
 
     entry->gndSpeed = gndSpeed;
     entry->planeTrack = planeTrack;
     entry->gndSpeedValid = true;
     entry->planeTrackValid = true;
   }
-  if (messageType == 2 || messageType == 3) {
+  if ((type == ES_SURFACE_POSITION || type == ES_AIRBORNE_POSITION) && query[14] != "" && query[15] != "") {
     float lat = query[14].toFloat(&okay);
-    if (!okay) goto unlock;
+    if (!okay) {
+      goto unlock;
+    }
 
     float lon = query[15].toFloat(&okay);
-    if (!okay) goto unlock;
+    if (!okay) {
+      goto unlock;
+    }
 
     entry->lat = lat;
     entry->lon = lon;
     entry->lonValid = true;
     entry->latValid = true;
 
-    entry->distance = distanceEarth(lat, lon);  // Update distance upon reciept of new message
-    entry->bearing = get_bearing(lat, lon);     // Update bearing upon reciept of new message
+    entry->distance = distanceEarth(lat, lon);  // Update distance upon receipt of new message
+    entry->bearing = get_bearing(lat, lon);     // Update bearing upon receipt of new message
   }
-  if (messageType == 6) {
+  if (type == SURVEILLANCE_ID) {
     int squawk = query[17].toInt(&okay);
-    if (!okay) goto unlock;
+    if (!okay) {
+      goto unlock;
+    }
 
     entry->squawk = squawk;
     entry->squawkValid = true;
   }
-  if (messageType == 2 || messageType == 3 || messageType == 5 || messageType == 6 || messageType == 7 || messageType == 8) {
-    if (query[21] == "1") {
-      entry->isOnGround = true;
-    } else if (query[21] == "0") {
-      entry->isOnGround = false;
-    }
+
+  if (query[21] == "1") {
+    entry->isOnGround = true;
+    entry->onGroundValid = true;
+  } else if (query[21] == "0") {
+    entry->isOnGround = false;
     entry->onGroundValid = true;
   }
 
@@ -143,7 +164,7 @@ void ADSBReceiver::clearStalePlanesUnderLock() {
 
   QDateTime currentTime = QDateTime::currentDateTimeUtc();
   for (auto it = m_airspace.begin(); it != m_airspace.end();) {
-    qint64 diff = currentTime.secsTo(it.value().timestamp);
+    qint64 diff = it.value().timestamp.secsTo(currentTime);
     if (abs(diff) > decayTime) {
       it = m_airspace.erase(it);
     } else {
@@ -160,15 +181,15 @@ float ADSBReceiver::distanceEarth(double lat2d, double lon2d) {
   lon2r = lon2d * M_PI / 180;
   u = sin((lat2r - lat1r) / 2);
   v = sin((lon2r - lon1r) / 2);
-  return 2.0 * earthRadiusKm * asin(sqrt(u * u + cos(lat1r) * cos(lat2r) * v * v)) * 0.539957;
+  return 2.0 * earthRadiusKm * asin(sqrt(u * u + cos(lat1r) * cos(lat2r) * v * v));
 }
 
 float ADSBReceiver::get_bearing(float lat, float lon) {
-  /// center location scope
+  // center location scope
   float startLat = currentGPS.latitude * (M_PI / 180);
   float startLon = currentGPS.longitude * (M_PI / 180);
 
-  /// location of plane
+  // location of plane
   float endLat = lat * (M_PI / 180);
   float endLon = lon * (M_PI / 180);
 
@@ -176,15 +197,10 @@ float ADSBReceiver::get_bearing(float lat, float lon) {
 
   float dPhi = log(tan(endLat / 2.0 + M_PI / 4.0) / tan(startLat / 2.0 + M_PI / 4.0));
   if (abs(dLong) > M_PI) {
-    if (dLong > 0.0) {
-      dLong = -(2.0 * M_PI - dLong);
-    } else {
-      dLong = (2.0 * M_PI + dLong);
-    }
+    dLong = dLong > 0.0 ? -(2.0 * M_PI - dLong) : (2.0 * M_PI + dLong);
   }
-  float bearing = fmod(((atan2(dLong, dPhi) * (180 / M_PI)) + 360.0), 360.0);
 
-  return bearing;
+  return fmod(((atan2(dLong, dPhi) * (180 / M_PI)) + 360.0), 360.0);
 }
 
 }  // namespace WingletUI

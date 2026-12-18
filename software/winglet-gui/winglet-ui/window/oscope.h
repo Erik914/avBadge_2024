@@ -59,7 +59,6 @@ class OScope : public QWidget {
   void updateWaveState(bool next);
   void updateButtonModeState(bool next);
 
-  const QColor BG_COLOR = QColor(0, 180, 0);
   float amp = 100.;  // in pixel
   float fre = .1;    // in millisec
   float x = 0.;

@@ -44,7 +44,9 @@ SAOMonitor::SAOMonitor(QThread* ownerThread) {
 }
 
 SAOMonitor::~SAOMonitor() {
-  if (i2cFd >= 0) close(i2cFd);
+  if (i2cFd >= 0) {
+    close(i2cFd);
+  }
   delete timer;
   delete canard;
 }
@@ -85,7 +87,9 @@ bool SAOMonitor::commt_readWord(uint8_t addr, uint8_t cmd, uint16_t& wordOut, bo
 
   ret = i2c_smbus_read_word_data(i2cFd, cmd);
   if (ret < 0) {
-    if (!silenceErrs) qWarning("SAOMonitor::commt_readWord: SMBus operation failed (err: %d)", errno);
+    if (!silenceErrs) {
+      qWarning("SAOMonitor::commt_readWord: SMBus operation failed (err: %d)", errno);
+    }
     return false;
   }
 

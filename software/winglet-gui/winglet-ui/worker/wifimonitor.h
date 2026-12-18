@@ -98,7 +98,7 @@ class WifiMonitor : public QObject {
 
   // Scanning state
   bool m_scanInProgress = false;  // Holds if a scan is currently in progress to prevent multiple requests from going out
-  bool m_scanResultsNeedsRedout =
+  bool m_scanResultsNeedsReadout =
       false;  // If true, then m_scanResults needs to be refreshed from the underlying wpa supplicant connection (starts as false since we're not connected)
   bool m_scanResetReadout = false;       // If true, then a scan finished as we were reading out the BSS data. The readout should be reset and started from the
                                          // beginning (as the idx is no longer valid)

@@ -44,7 +44,9 @@ QVariant SettingsMenuModel::data(const QModelIndex& index, int role) const {
     }
   } else {
     AbstractSettingsEntry* node = (AbstractSettingsEntry*)index.internalPointer();
-    if (!node) return {};
+    if (!node) {
+      return {};
+    }
 
     if (role == Qt::DisplayRole) {
       return node->name();
@@ -52,12 +54,13 @@ QVariant SettingsMenuModel::data(const QModelIndex& index, int role) const {
       // Check state can be returned for boolean items
       if (auto boolSetting = dynamic_cast<AbstractBoolSetting*>(node)) {
         int val = boolSetting->value();
-        if (val > 0)
+        if (val > 0) {
           return Qt::Checked;
-        else if (val == 0)
+        } else if (val == 0) {
           return Qt::Unchecked;
-        else
+        } else {
           return Qt::PartiallyChecked;
+        }
       } else {
         return {};
       }
@@ -69,10 +72,11 @@ QVariant SettingsMenuModel::data(const QModelIndex& index, int role) const {
         return listSetting->curValueName();
       } else if (auto textSetting = dynamic_cast<AbstractTextSetting*>(node)) {
         QString val = textSetting->displayValue();
-        if (val.size() > 0)
+        if (val.size() > 0) {
           return val;
-        else
+        } else {
           return {};
+        }
       } else {
         return {};
       }
@@ -92,7 +96,9 @@ bool SettingsMenuModel::setData(const QModelIndex& index, const QVariant& value,
   }
 
   AbstractSettingsEntry* node = (AbstractSettingsEntry*)index.internalPointer();
-  if (!node) return false;
+  if (!node) {
+    return false;
+  }
 
   if (role == Qt::CheckStateRole) {
     // Value must be a valid check state

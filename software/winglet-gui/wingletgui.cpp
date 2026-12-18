@@ -226,8 +226,10 @@ bool WingletGUI::eventFilter(QObject* object, QEvent* event) {
 }
 
 bool WingletGUI::tryShowReleaseNotes(bool forceShow) {
-  // Only show release notes if flag file exiists
-  if (!forceShow && !QFile::exists(RELEASE_NOTES_FLAG_FILE)) return false;
+  // Only show release notes if flag file exists
+  if (!forceShow && !QFile::exists(RELEASE_NOTES_FLAG_FILE)) {
+    return false;
+  }
 
   QFile file(RELEASE_NOTES_LOCATION);
   if (!file.open(QIODevice::ReadOnly)) {
@@ -245,7 +247,7 @@ bool WingletGUI::tryShowReleaseNotes(bool forceShow) {
     return false;
   }
 
-  // We've got release notes and can show them- display now
+  // We've got release notes and can show them
   WingletGUI::inst->showMessageBox(body, title, "Okay", false, Qt::AlignLeft | Qt::AlignVCenter);
   return true;
 }

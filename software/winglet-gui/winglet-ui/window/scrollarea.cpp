@@ -57,7 +57,7 @@ ScrollArea::ScrollArea(QWidget* parent) : QWidget{parent} {
   int x_pos = (480 - labelSize.rwidth()) / 2;
   titleLabel->setGeometry(x_pos, 25, labelSize.rwidth(), 30);
 
-  // TO DO: Determine what level of clutter we want on the display
+  // TODO: Determine what level of clutter we want on the display
   statusBar = new StatusBar(this);
 }
 

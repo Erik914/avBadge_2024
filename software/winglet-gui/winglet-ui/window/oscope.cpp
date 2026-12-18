@@ -115,16 +115,16 @@ void OScope::paintEvent(QPaintEvent* pEvent) {
   painter->setBrush(bg);
   painter->drawRect(0, 0, 480, 480);
 
-  //// draw Oscillosocpe grid
+  // draw Oscilloscope grid
   QColor grid(255, 255, 255);
   QPen pen(grid);
   pen.setWidth(1);
   painter->setPen(pen);
   int divNum = 6;
   for (int i = 0; i < divNum; i++) {
-    /// draw verical lines
+    // draw vertical lines
     painter->drawLine((480 / divNum) * i, 0, (480 / divNum) * i, 480);
-    /// draw horizonal lines
+    // draw horizontal lines
     painter->drawLine(0, (480 / divNum) * i, 480, (480 / divNum) * i);
   }
 
@@ -138,21 +138,29 @@ void OScope::paintEvent(QPaintEvent* pEvent) {
   QString vZoom("Vertical Zoom: " + QString::number(this->verticalZoom));
 
   QColor ball = *activeTheme->oscope_line_color;
-  if (this->state == Sin) {
-    drawSin(painter, ball);
-    sta = "WAVE: Sin";
-  } else if (this->state == AnalogSquare) {
-    drawAnalogSquare(painter, ball);
-    sta = "WAVE: AnaSqr";
-  } else if (this->state == DigitalSquare) {
-    drawDigitalSquare(painter, ball);
-    sta = "WAVE: DigSqr";
-  } else if (this->state == DigitalSawtooth) {
-    drawDigitalSawtooth(painter, ball);
-    sta = "WAVE: Sawtooth";
-  } else if (this->state == DigitalTriangle) {
-    drawDigitalTriangle(painter, ball);
-    sta = "WAVE: Triangle";
+  switch (this->state) {
+    case Sin:
+      drawSin(painter, ball);
+      sta = WAVE_SIN_LABEL;
+      break;
+    case AnalogSquare:
+      drawAnalogSquare(painter, ball);
+      sta = WAVE_ANALOG_SQUARE_LABEL;
+      break;
+    case DigitalSquare:
+      drawDigitalSquare(painter, ball);
+      sta = WAVE_DIGITAL_SQUARE_LABEL;
+      break;
+    case DigitalSawtooth:
+      drawDigitalSawtooth(painter, ball);
+      sta = WAVE_DIGITAL_SAWTOOTH_LABEL;
+      break;
+    case DigitalTriangle:
+      drawDigitalTriangle(painter, ball);
+      sta = WAVE_DIGITAL_TRIANGLE_LABEL;
+      break;
+    case MaxWaveforms:
+      break;
   }
   // Use theme palette for text
   if (debug) {
@@ -166,7 +174,7 @@ void OScope::paintEvent(QPaintEvent* pEvent) {
   }
 
   // image
-  if (image == true) {
+  if (image) {
     QRect size(90, 90, 300, 300);
 
     QImage img(":/images/FrogFly.png");
@@ -175,7 +183,9 @@ void OScope::paintEvent(QPaintEvent* pEvent) {
 
   if (phaseActive) {
     phase += phasePerFrame;
-    if (phase > 256 * M_PI) phase -= 256 * M_PI;
+    if (phase > 256 * M_PI) {
+      phase -= 256 * M_PI;
+    }
   }
 
   const int innerRadius = RADIUS - 50;
@@ -519,7 +529,9 @@ void OScope::keyPressEvent(QKeyEvent* ev) {
         break;
       }
       case Qt::Key_Right: {
-        if (keyCooldownTimer.elapsed() < cooldownMs) break;
+        if (keyCooldownTimer.elapsed() < cooldownMs) {
+          break;
+        }
         keyCooldownTimer.restart();
         if (this->fre >= .01 && this->fre < .79) {
           this->fre += .01;
@@ -528,7 +540,9 @@ void OScope::keyPressEvent(QKeyEvent* ev) {
         break;
       }
       case Qt::Key_Left: {
-        if (keyCooldownTimer.elapsed() < cooldownMs) break;
+        if (keyCooldownTimer.elapsed() < cooldownMs) {
+          break;
+        }
         keyCooldownTimer.restart();
         if (this->fre > .02 && this->fre <= .8) {
           this->fre -= .01;

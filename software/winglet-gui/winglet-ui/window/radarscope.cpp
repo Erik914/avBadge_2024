@@ -9,8 +9,6 @@
 #include "winglet-ui/theme.h"
 #include "wingletgui.h"
 
-#define earthRadiusKm 6371.0
-
 namespace WingletUI {
 
 RadarScope::RadarScope(QWidget* parent) : QWidget{parent} {
@@ -42,17 +40,16 @@ RadarScope::RadarScope(QWidget* parent) : QWidget{parent} {
 
   tir->start(SWEEPINTERVAL);
 
-  //// get aircraft structy form getData()
+  // get aircraft struct from getData()
   connect(tir, SIGNAL(timeout()), this, SLOT(getAirTraffic()));
 
   QFile fileP("/mnt/sd/airplane.svg");
-  if (!fileP.open(QIODevice::ReadOnly)) {
-  } else {
-    /// if it exsicts then repalce the image with the SD card one
+  if (fileP.open(QIODevice::ReadOnly)) {
+    // if it exists then replace the image with the SD card one
     DEFAULT_AIRPLANE_IMAGE = "/mnt/sd/airplane.svg";
   }
   fileP.close();
-  // QHash items have to be intserted in the main method for some reason... fails when moved to the header file.
+  // QHash items have to be inserted in the main method for some reason... fails when moved to the header file.
   AIRLINE_COLORS.insert(QString("SWA"), QColor(255, 165, 0));
   AIRLINE_COLORS.insert(QString("DAL"), QColor(0, 0, 255));
   AIRLINE_COLORS.insert(QString("UPS"), QColor(139, 69, 19));
@@ -68,10 +65,8 @@ RadarScope::~RadarScope() {
   WingletGUI::inst->ledControl->clearRing();
 }
 
-void RadarScope::hideEvent(QHideEvent* ev) { (void)ev; }
-
 void RadarScope::wheelEvent(QWheelEvent* wheelEvent) {
-  if (this->viewMap == false) {
+  if (!this->viewMap) {
     if (wheelEvent->angleDelta().y() > 0) {
       if (this->pixel_to_miles + 1.0 < maxZoom) {
         this->pixel_to_miles += 1.0f;
@@ -89,19 +84,11 @@ void RadarScope::wheelEvent(QWheelEvent* wheelEvent) {
     if (wheelEvent->angleDelta().y() > 0) {
       // Zoom In (scroll up)
       // zoom limit is 13
-      if (mapLevel < 13) {         // Check if we can still zoom in
-        pendingZoomDirection = 1;  // Mark a zoom-in as pending
-      } else {
-        pendingZoomDirection = 0;  // No change
-      }
+      pendingZoomDirection = mapLevel < 13 ? 1 : 0;
     } else if (wheelEvent->angleDelta().y() < 0) {
       // Zoom Out (scroll down)
       // zoom limit is 7
-      if (mapLevel > 7) {           // Check if we can still zoom out
-        pendingZoomDirection = -1;  // Mark a zoom-out as pending
-      } else {
-        pendingZoomDirection = 0;  // No change
-      }
+      pendingZoomDirection = mapLevel > 7 ? -1 : 0;
     } else {
       // No vertical scroll
       pendingZoomDirection = 0;
@@ -173,55 +160,10 @@ void RadarScope::keyPressEvent(QKeyEvent* ev) {
     case Qt::Key_Return:
       cursorEn = !cursorEn;
       update();
-      // show cursor led
-      // rgb currcolor;
-      // currcolor.r = 0.3;
-      // currcolor.g = 0.3;
-      // currcolor.b = 0.3;
-      // rgb curOffColor;
-      // curOffColor.r = 0;
-      // curOffColor.g = 0;
-      // curOffColor.b = 0;
-
-      // if (cursorEn == true){
-      //     rgbled_set(22, currcolor);
-      // }else{
-      //     rgbled_set(22, curOffColor);
-      // }
-      // break;
       break;
     case Qt::Key_A:
       infoEn = !infoEn;
       update();
-      // show info in led for planes
-      // rgb incolor;
-      // incolor.r = 0.3;
-      // incolor.g = 0.3;
-      // incolor.b = 0.0;
-      // rgb offColor;
-      // offColor.r = 0;
-      // offColor.g = 0;
-      // offColor.b = 0;
-
-      // if (infoStatu == false){
-      //     rgbled_set(23, incolor);
-      // }else{
-      //     rgbled_set(23, offColor);
-      // }
-      // infoStatu = !infoStatu;
-      // break;
-      break;
-    case Qt::Key_S:
-      changeMap();
-      if (this->viewMap == false) {
-        this->pixel_to_miles = (480.0 / (max_rannge_miles * 2));
-      } else {
-        this->pixel_to_miles = mapValue[mapLevel];
-      }
-      update();
-      break;
-    case Qt::Key_I:
-      RENDER_AIRPLANE_IMAGE = !RENDER_AIRPLANE_IMAGE;
       break;
     default:
       ev->ignore();
@@ -229,19 +171,19 @@ void RadarScope::keyPressEvent(QKeyEvent* ev) {
   };
 }
 
-/// whenever a update() is called this is executed
+// whenever an update() is called this is executed
 void RadarScope::paintEvent(QPaintEvent* pEvent) {
   (void)pEvent;
 
-  // constuct painter
-  QPixmap* pix = new QPixmap(480, 480);  /// in reality is 480,480
+  // construct painter
+  QPixmap* pix = new QPixmap(480, 480);  // in reality is 480,480
   QPainter* painter = new QPainter(pix);
   painter->fillRect(rect(), activeTheme->palette.color(QPalette::Window));
 
-  if (viewMap == true) {
+  if (viewMap) {
     updateMap(false);
     // qDebug() << "haveMapTiles: "<< haveMapTiles;
-    if (haveMapTiles == true) {
+    if (haveMapTiles) {
       painter->drawPixmap(0, 0, *pixMap);
     } else {
       painter->drawImage(115, 115, QImage(":/images/NOMAP.jpg"));
@@ -257,7 +199,7 @@ void RadarScope::paintEvent(QPaintEvent* pEvent) {
   QFont bold(activeTheme->standardFont, 12);  // or Fantasy or AnyStyle or Helvetica
   painter->setFont(bold);
 
-  if (viewMap == false) {
+  if (!viewMap) {
     // Draw the sweeping line, the rings and the text labels
     // QPen pen(SCOPE_LINES_COLOR);
     QPen pen(*activeTheme->radar_sweep_lines_color);
@@ -268,16 +210,16 @@ void RadarScope::paintEvent(QPaintEvent* pEvent) {
 
     // set up the rings for area
     for (int x : this->ring_ranges_miles) {
-      drawCirle(painter, x);
+      drawCircle(painter, x);
     }
     if (this->pixel_to_miles >= 15) {
-      drawCirle(painter, 5);
+      drawCircle(painter, 5);
     }
     if (this->pixel_to_miles <= 5) {
-      drawCirle(painter, 100);
+      drawCircle(painter, 100);
     }
     if (this->pixel_to_miles <= 3) {
-      drawCirle(painter, 150);
+      drawCircle(painter, 150);
     }
   }
 
@@ -286,10 +228,8 @@ void RadarScope::paintEvent(QPaintEvent* pEvent) {
   for (auto& entry : airSpace) {
     if (entry.latValid & entry.lonValid) {
       // Compute positioning on screen
-      // float distance = distanceEarth(entry.lat, entry.lon);
-      // float bearing = get_bearing(entry.lat, entry.lon);
-      int start_y = int(240 - entry.distance * this->pixel_to_miles);   // Distance calculation refactored to adsbreciever
-      QPoint coord = rotate_matrix(240, start_y, 0, 0, entry.bearing);  // Bearing calculation refactored to adsbreciever
+      int start_y = int(240 - entry.distance * this->pixel_to_miles);
+      QPoint coord = rotate_matrix(240, start_y, 0, 0, entry.bearing);
 
       // Check if extra info needs to be shown
       bool showInfo = false;
@@ -304,14 +244,13 @@ void RadarScope::paintEvent(QPaintEvent* pEvent) {
   }
 
   // draw cursor
-  if (cursorEn == true) {
+  if (cursorEn) {
     QColor cursorColor = *activeTheme->radar_sweep_cursor_color;
     QPen cursorPen(cursorColor);
     cursorPen.setWidth(2);
     painter->setPen(cursorPen);
     QColor cursorCenter(0, 133, 0);
     cursorCenter.setAlphaF(0.0);
-    painter->setBrush(cursorCenter);
     painter->setBrush(cursorCenter);
     painter->drawEllipse(this->cursorX - 10, this->cursorY - 10, 20, 20);
     painter->drawLine(this->cursorX, this->cursorY - 10, this->cursorX, this->cursorY - 20);
@@ -320,8 +259,8 @@ void RadarScope::paintEvent(QPaintEvent* pEvent) {
     painter->drawLine(this->cursorX + 10, this->cursorY, this->cursorX + 20, this->cursorY);
   }
 
-  // If information is attempting to be displayed render an "i" at the topif (infoEn == true /*&& cursorEn == true*/){
-  if (infoEn == true /*&& cursorEn == true*/) {
+  // If information is attempting to be displayed render an "i" at the top
+  if (infoEn /*&& cursorEn*/) {
     QFont bold1(activeTheme->titleFont, 18);
     bold1.setBold(true);  // or Fantasy or AnyStyle or Helvetica
     painter->setFont(bold1);
@@ -329,7 +268,7 @@ void RadarScope::paintEvent(QPaintEvent* pEvent) {
     painter->drawText(235, 30, QString("I"));
   }
 
-  label->setPixmap(*pix);  // To Do - later - label is an odd variable name for that actual radar scope things to be painted to
+  label->setPixmap(*pix);  // TODO: - later - label is an odd variable name for that actual radar scope things to be painted to
   delete painter;
   delete pix;
 }
@@ -357,8 +296,8 @@ QPoint RadarScope::rotate_matrix(double x, double y, double x_shift, double y_sh
   return tmp;
 }
 
-/// draw circles for the range form the center
-void RadarScope::drawCirle(QPainter* paint, int val) {
+// draw circles for the range from the center
+void RadarScope::drawCircle(QPainter* paint, int val) {
   float ring = 2.0 * val * this->pixel_to_miles;
   int center = ((480 - ring) / 2);
   // QPen pen(SCOPE_LINES_COLOR);
@@ -368,32 +307,29 @@ void RadarScope::drawCirle(QPainter* paint, int val) {
   paint->drawText(231, (this->pixel_to_miles * (val) + 250), QString::number(val));
 }
 
-/// rotate the line to look like scanning a radar
+// rotate the line to look like scanning a radar
 void RadarScope::rotate(double increment) {
   this->angle += increment;
-  // after 360 degress it rotates around different values
+  // after 360 degrees it rotates around different values
   if (this->angle >= 360) {
     this->line_x = 240;
     this->line_y = -920;
     this->angle = 0;
   }
-  rotate_line_matrix(240, 240, increment);  /// rotate around 240,240
+  rotate_line_matrix(240, 240, increment);  // rotate around 240,240
   // qDebug() << this->angle;
   if (angleToLedBeam[this->angle]) {
-    /// becauce of angleToLedBeam[this->angle] return 0 the statment foes to else so mapping 29 to 0
-    if (angleToLedBeam[this->angle] == 29)
-      WingletGUI::inst->ledControl->setRingLed(0, 0, 255, 0);
-    else
-      WingletGUI::inst->ledControl->setRingLed(angleToLedBeam[this->angle], 0, 255, 0);
+    // because of angleToLedBeam[this->angle] return 0 the statement foes to else so mapping 29 to 0
+    WingletGUI::inst->ledControl->setRingLed(angleToLedBeam[this->angle] == 29 ? 0 : angleToLedBeam[this->angle], 0, 255, 0);
   } else {
     WingletGUI::inst->ledControl->clearRing();
   }
 
   // rgbled_set_angle(this->angle, on_color, off_color);
-  //  rgbled_show_radar_beam(this->angle);
+  // rgbled_show_radar_beam(this->angle);
 }
 
-/// do the math for scanning points location
+// do the math for scanning points location
 void RadarScope::rotate_line_matrix(double x, double y, double angle) {
   // shift to origin (0,0)
   angle = angle * (M_PI / 180);
@@ -408,10 +344,10 @@ void RadarScope::rotate_line_matrix(double x, double y, double angle) {
   this->line_y = yr + y;
 }
 
-/// draw plane in given location x,y and color
+// draw plane in given location x,y and color
 void RadarScope::drawPlane(QPainter* paint, QPoint coord, float distance, Aircraft* entry, bool showInfo) {
   if (entry->latValid && entry->lonValid) {
-    if (RENDER_AIRPLANE_IMAGE == true && entry->planeTrackValid) {
+    if (RENDER_AIRPLANE_IMAGE && entry->planeTrackValid) {
       QImage test = QImage(DEFAULT_AIRPLANE_IMAGE);
       QTransform transform = QTransform();
       transform.rotate(entry->planeTrack);
@@ -431,7 +367,7 @@ void RadarScope::drawPlane(QPainter* paint, QPoint coord, float distance, Aircra
         }
       }
 
-      if (entry->onGroundValid && entry->isOnGround == true) {
+      if (entry->onGroundValid && entry->isOnGround) {
         color = AIRPLANE_ON_GROUND_COLOR;
       }
       paint->setBrush(QBrush(color));
@@ -441,7 +377,7 @@ void RadarScope::drawPlane(QPainter* paint, QPoint coord, float distance, Aircra
       paint->drawEllipse(r1);
     }
 
-    // If the cursor is hoovering over this plane then render the details of it.
+    // If the cursor is hovering over this plane then render the details of it.
     if (showInfo) {
       QFont bold(activeTheme->standardFont, 10);  // or Fantasy or AnyStyle or Helvetica
       paint->setFont(bold);
@@ -450,19 +386,18 @@ void RadarScope::drawPlane(QPainter* paint, QPoint coord, float distance, Aircra
       } else {
         paint->drawText(coord.x() - 40, coord.y() - 30, QString::number(entry->icao24, 16).rightJustified(6, '0').toUpper());
       }
-      QString distanceStr = QString::number(distance, 'f', 2) + "nm";
-      paint->drawText(coord.x() - 40, coord.y() - 20, distanceStr);
+      paint->drawText(coord.x() - 40, coord.y() - 20, QString::number(distance, 'f', 2) + "nm");
     }
   }
 }
 
-/// set the sweeping speed
+// set the sweeping speed
 void RadarScope::sweep_line() {
   // rotate the defined interval step amount
   rotate(DEGREES_PER_INTERVAL);
 }
 
-//// calls get data to return aircraft stuct
+// calls get data to return aircraft struct
 void RadarScope::getAirTraffic() {
   airSpace = WingletGUI::inst->adsbReceiver->airspace();
   auto reading = WingletGUI::inst->gpsReceiver->lastReading();
@@ -475,41 +410,22 @@ void RadarScope::getAirTraffic() {
 void RadarScope::changeMap() { viewMap = !viewMap; }
 
 void RadarScope::changeMapLocation() { sdMap = !sdMap; }
-/// if true then force an update by other means then the paint event
-/// paint event set to false to check if GPS changed or image NULL
+// if true then force an update by other means then the paint event
+// paint event set to false to check if GPS changed or image NULL
 bool RadarScope::updateMap(bool doForce) {
   float diff_lat = ((currentGPS.latitude * 100.0) / 100) - ((previousGPS.latitude * 100.0) / 100);
   float diff_lon = ((currentGPS.longitude * 100.0) / 100) - ((previousGPS.longitude * 100.0) / 100);
 
   bool status;
 
-  if (doForce == true) {
+  if (doForce || ((diff_lat > 0) | (diff_lon > 0))) {
     status = setMapTile(this->mapLevel, currentGPS.latitude, currentGPS.longitude);
-    if (status == true) {
-      haveMapTiles = true;
-    } else {
-      haveMapTiles = false;
-    }
+    haveMapTiles = status;
     previousGPS = currentGPS;
-    return status;
-  }
-  if ((diff_lat > 0) | (diff_lon > 0)) {
-    status = setMapTile(this->mapLevel, currentGPS.latitude, currentGPS.longitude);
-    if (status == true) {
-      haveMapTiles = true;
-    } else {
-      haveMapTiles = false;
-    }
-    previousGPS = currentGPS;
-
     return status;
   } else if (pixMap == nullptr) {
     status = setMapTile(this->mapLevel, currentGPS.latitude, currentGPS.longitude);
-    if (status == true) {
-      haveMapTiles = true;
-    } else {
-      haveMapTiles = false;
-    }
+    haveMapTiles = status;
     return status;
   }
 
@@ -521,7 +437,7 @@ bool RadarScope::setMapTile(double zoom, double lat, double lon) {
 
   double n = pow(2, zoom);
   double lat_rad = lat * M_PI / 180.0;
-  ;
+
   double x = (lon + 180.0) / 360.0 * n;
   double y = (1.0 - asinh(tan(lat_rad)) / M_PI) / 2.0 * n;
 
@@ -537,7 +453,7 @@ bool RadarScope::setMapTile(double zoom, double lat, double lon) {
     correction = 16;
   }
   if (pixOfImage == 512) {
-    correction = 272;
+    correction = 272;  // 256 + 16
   }
 
   //   double stile = 40075016.686 * (cos(lat)/pow(2,zo));
@@ -545,20 +461,16 @@ bool RadarScope::setMapTile(double zoom, double lat, double lon) {
 
   x_shift = modf(x, &x);
   y_shift = modf(y, &y);
-  x_shift = pixOfImage - x_shift * pixOfImage - correction;  /// TODO: fix the mapping accuacy
+  x_shift = pixOfImage - x_shift * pixOfImage - correction;  // TODO: fix the mapping accuracy
   y_shift = (-1 * y_shift * pixOfImage) - correction;
 
-  if (sdMap == true) {
-    mapLocation = new QString(SD_MAP_FILES);
-  } else {
-    mapLocation = new QString(LOCAL_MAP_FILES);
-  }
+  mapLocation = new QString(sdMap ? SD_MAP_FILES : LOCAL_MAP_FILES);
 
   //  qDebug() << "yshift: " << y_shift <<" x_shift: "<< x_shift << "correction: " << correction;
   //  String fileName = QStringLiteral("/home/defcon/Downloads/mbutil/test2/%1/%2/%3.pbf").arg().arg().arg();
 
   //  qDebug() << QString(LOCATION_FILE)+QStringLiteral("/%1/%2/%3.pbf").arg(zo).arg(x).arg(y);
-  //    qDebug() << "path Locaiton" << QStandardPaths::standardLocations(QStandardPaths::AppDataLocation);
+  //  qDebug() << "path Location" << QStandardPaths::standardLocations(QStandardPaths::AppDataLocation);
 
   QString zoomLength = QString::number(zo);  // Set the appropriate zoom level
 
@@ -701,7 +613,7 @@ bool RadarScope::setMapTile(double zoom, double lat, double lon) {
   QRectF* bottomCenter = new QRectF(0 + x_shift, hgt * 2 + y_shift, wid, hgt);
   QRectF* bottomRight = new QRectF(wid + x_shift, hgt * 2 + y_shift, wid, hgt);
 
-  pixMap = new QPixmap(wid * 4, hgt * 4);  /// in reality is 480,480
+  pixMap = new QPixmap(wid * 4, hgt * 4);  // in reality is 480,480
   QPainter* p = new QPainter(pixMap);
 
   p->setCompositionMode(QPainter::CompositionMode_Source);
@@ -769,40 +681,15 @@ bool RadarScope::setMapTile(double zoom, double lat, double lon) {
   return true;
 }
 void RadarScope::processDebouncedZoom() {
-  // qDebug() << "--- Debounced zoom processing triggered! ---";
-
   // Reset the pending zoom direction immediately, as we are now processing it
   int currentZoomDirection = pendingZoomDirection;
   pendingZoomDirection = 0;
 
-  if (currentZoomDirection == 1) {  // Zoom In
-    this->mapLevel += 1;
-
-    bool success = updateMap(true);
-    qDebug() << "status updatemap" << success;
-    if (success == true) {
-      // qDebug() << "Actually ZOOMING IN. New mapLevel:" << this->mapLevel;
-      this->pixel_to_miles = mapValue[mapLevel];
-    } else {
-      // qDebug() << "Didn't find a map to load. Undoing zoom IN.";
-      this->pixel_to_miles = mapValue[mapLevel];
-    }
-  } else if (currentZoomDirection == -1) {  // Zoom Out
-    this->mapLevel -= 1;
-    bool success = updateMap(true);
-    // qDebug() << "status updatemap" << success;
-
-    if (success == true) {
-      // qDebug() << "Actually ZOOMING OUT. New mapLevel:" << mapLevel;
-      this->pixel_to_miles = mapValue[mapLevel];
-    } else {
-      // qDebug() << "Didn't find a map to load. Undoing zoom OUT.";
-      this->pixel_to_miles = mapValue[mapLevel];
-    }
+  if (currentZoomDirection != 0) {  // Zoom In
+    this->mapLevel += currentZoomDirection;
+    updateMap(true);
+    this->pixel_to_miles = mapValue[mapLevel];
   }
-
-  // qDebug() << "Zoom processing complete. Current mapLevel:" << mapLevel << "pixel_to_miles:" << pixel_to_miles;
-  // qDebug() << "--- EEEEEEEEEEEEEEEEEnnnnnnnnnnDDDDDDDDD ---";
 }
 
 }  // namespace WingletUI

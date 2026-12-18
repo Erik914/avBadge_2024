@@ -9,7 +9,7 @@
         <file alias="av_logo.png">assets/av_logo.png</file>
         <file alias="canard_logo.png">assets/canard_logo.png</file>
         <file alias="dev_ring.png">assets/dev_ring.png</file>
-        <file alias="CompasPath.svg">assets/CompasPath.svg</file>
+        <file alias="CompassPath.svg">assets/CompassPath.svg</file>
         <file alias="FrogFly.png">assets/FrogFly.png</file>
         <file alias="alien_tesla.png">assets/alien_tesla.png</file>
         <file alias="NOMAP.jpg">assets/NOMAP.jpg</file>
@@ -50,7 +50,7 @@
         <file alias="DBZ.gif">assets/videos/DBZ.gif</file>
         <file alias="Earth.gif">assets/videos/Earth.gif</file>
         <file alias="Jupiter.gif">assets/videos/Jupiter.gif</file>
-        <file alias="SpaceDebrie280.gif">assets/videos/SpaceDebrie280.gif</file>
+        <file alias="SpaceDebris280.gif">assets/videos/SpaceDebris280.gif</file>
         <file alias="volleyball.gif">assets/videos/volleyball.gif</file>
     </qresource>
     <qresource prefix="/icons/location">

@@ -106,7 +106,7 @@ CanardBoard::CanardBoard(QWidget* parent) : QWidget{parent} {
   mainLayout->addLayout(presetLayout);
   // mainLayout->setAlignment(presetRow, Qt::AlignHCenter);
 
-  // TO DO: set the original freq to what canard is already set to
+  // TODO: set the original freq to what canard is already set to
   currentMode = WingletGUI::inst->saoMonitor->canard->getRadioState();
 
   presetModeLabel = new QLabel(this);
@@ -154,15 +154,17 @@ CanardBoard::~CanardBoard() {
 
   // Save current item state to saved variables
   if (currentMode.presetMode) {
-    if (currentMode.mode == CanardInterface::MODE_AIRBAND)
+    if (currentMode.mode == CanardInterface::MODE_AIRBAND) {
       savedAirbandPreset = currentMode.tuning.preset;
-    else if (currentMode.mode == CanardInterface::MODE_FM)
+    } else if (currentMode.mode == CanardInterface::MODE_FM) {
       savedFmPreset = currentMode.tuning.preset;
+    }
   } else {
-    if (currentMode.mode == CanardInterface::MODE_AIRBAND)
+    if (currentMode.mode == CanardInterface::MODE_AIRBAND) {
       savedAirbandFreq = currentMode.tuning.freq;
-    else if (currentMode.mode == CanardInterface::MODE_FM)
+    } else if (currentMode.mode == CanardInterface::MODE_FM) {
       savedFmFreq = currentMode.tuning.freq;
+    }
   }
 
   // Commit saved variables to settings
@@ -226,10 +228,11 @@ void CanardBoard::renderTuningInfo() {
 
     // Render all the boxes
     for (int i = 0; i < DIGITS_BEFORE_DECIMAL + numDecimal; i++) {
-      if (i == frequencyIndex && widgetIndex == WIDGET_IDX_FREQ)
+      if (i == frequencyIndex && widgetIndex == WIDGET_IDX_FREQ) {
         freqBoxes[i]->setStyleSheet(QSpinBox_css_Highlighted);
-      else
+      } else {
         freqBoxes[i]->setStyleSheet(QSpinBox_css_Normal);
+      }
     }
 
     // Gray out the remainder of boxes
@@ -241,10 +244,11 @@ void CanardBoard::renderTuningInfo() {
   }
 
   bool presetModeSelected = (widgetIndex == WIDGET_IDX_TUNE_PRESET_SEL);
-  if (currentMode.presetMode)
+  if (currentMode.presetMode) {
     presetModeLabel->setText(presetModeSelected ? "< Preset Tuning" : "Preset Tuning");
-  else
+  } else {
     presetModeLabel->setText(presetModeSelected ? "Direct Tuning >" : "Direct Tuning");
+  }
   presetModeLabel->setForegroundRole(presetModeSelected ? QPalette::Link : QPalette::HighlightedText);
 
   bool modeSelected = (widgetIndex == WIDGET_IDX_RADIO_MODE);
@@ -262,7 +266,9 @@ void CanardBoard::renderTuningInfo() {
 }
 
 void CanardBoard::renderFrequencyValue() {
-  if (currentMode.presetMode) return;
+  if (currentMode.presetMode) {
+    return;
+  }
 
   uint32_t frequency = currentMode.tuning.freq;
   int numDecimal = currentMode.getDecimalCount();
@@ -307,10 +313,14 @@ void CanardBoard::renderPresetInfo() {
 }
 
 uint CanardBoard::getFrequencyTuningIncrement() {
-  if (currentMode.presetMode) return 0;
+  if (currentMode.presetMode) {
+    return 0;
+  }
 
   int multiplyLevel = (DIGITS_BEFORE_DECIMAL + currentMode.getDecimalCount() - 1) - frequencyIndex;
-  if (multiplyLevel < 0) return 0;
+  if (multiplyLevel < 0) {
+    return 0;
+  }
   int increment = 1;
   for (int i = 0; i < multiplyLevel; i++) {
     increment *= 10;
@@ -319,7 +329,9 @@ uint CanardBoard::getFrequencyTuningIncrement() {
 }
 
 void CanardBoard::increasePreset() {
-  if (!currentMode.presetMode) return;
+  if (!currentMode.presetMode) {
+    return;
+  }
 
   uint maxPresets;
   switch (currentMode.mode) {
@@ -341,7 +353,9 @@ void CanardBoard::increasePreset() {
 }
 
 void CanardBoard::decreasePreset() {
-  if (!currentMode.presetMode) return;
+  if (!currentMode.presetMode) {
+    return;
+  }
 
   if (currentMode.tuning.preset > 1) {
     currentMode.tuning.preset--;
@@ -351,7 +365,9 @@ void CanardBoard::decreasePreset() {
 }
 
 void CanardBoard::increaseFrequency() {
-  if (currentMode.presetMode) return;
+  if (currentMode.presetMode) {
+    return;
+  }
 
   uint32_t newFreq;
   uint32_t tuningIncrement = getFrequencyTuningIncrement();
@@ -380,7 +396,9 @@ void CanardBoard::increaseFrequency() {
 }
 
 void CanardBoard::decreaseFrequency() {
-  if (currentMode.presetMode) return;
+  if (currentMode.presetMode) {
+    return;
+  }
 
   uint32_t newFreq;
   uint32_t tuningIncrement = getFrequencyTuningIncrement();
@@ -409,7 +427,9 @@ void CanardBoard::decreaseFrequency() {
 }
 
 void CanardBoard::nextFreqBox() {
-  if (currentMode.presetMode) return;
+  if (currentMode.presetMode) {
+    return;
+  }
 
   if ((uint)frequencyIndex == DIGITS_BEFORE_DECIMAL + currentMode.getDecimalCount() - 1) {
     frequencyIndex = 0;
@@ -420,7 +440,9 @@ void CanardBoard::nextFreqBox() {
 }
 
 void CanardBoard::prevFreqBox() {
-  if (currentMode.presetMode) return;
+  if (currentMode.presetMode) {
+    return;
+  }
 
   if (frequencyIndex == 0) {
     frequencyIndex = DIGITS_BEFORE_DECIMAL + currentMode.getDecimalCount() - 1;
@@ -515,14 +537,20 @@ void CanardBoard::wheelEvent(QWheelEvent* event) {
 }
 
 void CanardBoard::setFMMode() {
-  if (currentMode.mode == CanardInterface::MODE_FM) return;
+  if (currentMode.mode == CanardInterface::MODE_FM) {
+    return;
+  }
 
   if (currentMode.presetMode) {
     // Save old frequency
-    if (currentMode.mode == CanardInterface::MODE_AIRBAND) savedAirbandPreset = currentMode.tuning.preset;
+    if (currentMode.mode == CanardInterface::MODE_AIRBAND) {
+      savedAirbandPreset = currentMode.tuning.preset;
+    }
   } else {
     // Save old frequency
-    if (currentMode.mode == CanardInterface::MODE_AIRBAND) savedAirbandFreq = currentMode.tuning.freq;
+    if (currentMode.mode == CanardInterface::MODE_AIRBAND) {
+      savedAirbandFreq = currentMode.tuning.freq;
+    }
   }
 
   currentMode.mode = CanardInterface::MODE_FM;
@@ -536,14 +564,20 @@ void CanardBoard::setFMMode() {
 }
 
 void CanardBoard::setAirbandMode() {
-  if (currentMode.mode == CanardInterface::MODE_AIRBAND) return;
+  if (currentMode.mode == CanardInterface::MODE_AIRBAND) {
+    return;
+  }
 
   // Save old value
   if (currentMode.presetMode) {
-    if (currentMode.mode == CanardInterface::MODE_FM) savedFmPreset = currentMode.tuning.preset;
+    if (currentMode.mode == CanardInterface::MODE_FM) {
+      savedFmPreset = currentMode.tuning.preset;
+    }
   } else {
     // Save old frequency
-    if (currentMode.mode == CanardInterface::MODE_FM) savedFmFreq = currentMode.tuning.freq;
+    if (currentMode.mode == CanardInterface::MODE_FM) {
+      savedFmFreq = currentMode.tuning.freq;
+    }
   }
 
   currentMode.mode = CanardInterface::MODE_AIRBAND;
@@ -557,42 +591,50 @@ void CanardBoard::setAirbandMode() {
 }
 
 void CanardBoard::setPresetMode() {
-  if (currentMode.presetMode) return;
+  if (currentMode.presetMode) {
+    return;
+  }
 
   // Save old value
-  if (currentMode.mode == CanardInterface::MODE_FM)
+  if (currentMode.mode == CanardInterface::MODE_FM) {
     savedFmFreq = currentMode.tuning.freq;
-  else if (currentMode.mode == CanardInterface::MODE_AIRBAND)
+  } else if (currentMode.mode == CanardInterface::MODE_AIRBAND) {
     savedAirbandFreq = currentMode.tuning.freq;
+  }
 
   currentMode.presetMode = true;
 
   // Swap over to preset mode
-  if (currentMode.mode == CanardInterface::MODE_FM)
+  if (currentMode.mode == CanardInterface::MODE_FM) {
     currentMode.tuning.preset = savedFmPreset;
-  else if (currentMode.mode == CanardInterface::MODE_AIRBAND)
+  } else if (currentMode.mode == CanardInterface::MODE_AIRBAND) {
     currentMode.tuning.preset = savedAirbandPreset;
+  }
 
   WingletGUI::inst->saoMonitor->canard->setRadioState(currentMode);
   renderTuningInfo();
 }
 
 void CanardBoard::setTuneMode() {
-  if (!currentMode.presetMode) return;
+  if (!currentMode.presetMode) {
+    return;
+  }
 
   // Save old value
-  if (currentMode.mode == CanardInterface::MODE_AIRBAND)
+  if (currentMode.mode == CanardInterface::MODE_AIRBAND) {
     savedAirbandPreset = currentMode.tuning.preset;
-  else if (currentMode.mode == CanardInterface::MODE_FM)
+  } else if (currentMode.mode == CanardInterface::MODE_FM) {
     savedFmPreset = currentMode.tuning.preset;
+  }
 
   currentMode.presetMode = false;
 
   // Swap over to preset mode
-  if (currentMode.mode == CanardInterface::MODE_FM)
+  if (currentMode.mode == CanardInterface::MODE_FM) {
     currentMode.tuning.freq = savedFmFreq;
-  else if (currentMode.mode == CanardInterface::MODE_AIRBAND)
+  } else if (currentMode.mode == CanardInterface::MODE_AIRBAND) {
     currentMode.tuning.freq = savedAirbandFreq;
+  }
 
   WingletGUI::inst->saoMonitor->canard->setRadioState(currentMode);
   renderTuningInfo();

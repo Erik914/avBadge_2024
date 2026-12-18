@@ -31,7 +31,7 @@ class FlightBoard : public QWidget {
   GPSReading currentGPS;
   QMap<quint32, Aircraft> airspace;
   QTableWidget* tableWidget;
-  QStringList headers;
+  QFont tableFont;
   QLabel* totalsLabel;
 
   bool doSort = false;

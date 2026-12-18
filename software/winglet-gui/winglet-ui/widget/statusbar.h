@@ -54,6 +54,7 @@ class StatusBar : public QWidget {
   void forceRefreshIcons();
 
   QLabel* dateTimeLabel;
+  QLabel* batteryLabel;
   QLabel* batteryIcon;
   QLabel* locationIcon;
   QLabel* wifiIcon;

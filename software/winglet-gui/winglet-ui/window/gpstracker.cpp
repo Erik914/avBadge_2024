@@ -21,20 +21,14 @@ GPSTracker::GPSTracker(QWidget* parent) : QWidget{parent} {
   label->setGeometry(0, 0, 480, 480);
 
   QTimer* tir = new QTimer(this);
-  //// get gps structy form getData()
+  // get gps struct from getData()
   connect(tir, SIGNAL(timeout()), this, SLOT(getEphemeris()));
   tir->start(1000);  // Refresh rate is 1 second
-
-  // QHash items have to be intserted in the main method for some reason... fails when moved to the header file.
-  SAT_COLORS.insert(QString("GP"), QColor(0, 0, 255));
-  SAT_COLORS.insert(QString("BD"), QColor(255, 0, 0));
 
   getEphemeris();
 }
 
 GPSTracker::~GPSTracker() { delete label; }
-
-void GPSTracker::hideEvent(QHideEvent* ev) { (void)ev; }
 
 void GPSTracker::keyPressEvent(QKeyEvent* ev) {
   switch (ev->key()) {
@@ -67,7 +61,7 @@ void GPSTracker::keyPressEvent(QKeyEvent* ev) {
       cursorEn = !cursorEn;
       infoEn = !infoEn;
       update();
-      infoStatu = !infoStatu;
+      infoStatus = !infoStatus;
       break;
 
     default:
@@ -75,11 +69,11 @@ void GPSTracker::keyPressEvent(QKeyEvent* ev) {
   };
 }
 
-/// whenever a update() is called this is executed
+// whenever an update() is called this is executed
 void GPSTracker::paintEvent(QPaintEvent* pEvent) {
   (void)pEvent;
 
-  QPixmap* pix = new QPixmap(480, 480);  /// in reality is 480,480
+  QPixmap* pix = new QPixmap(480, 480);
   QPainter* painter = new QPainter(pix);
   // background fade
   painter->fillRect(rect(), activeTheme->palette.color(QPalette::Window));
@@ -91,11 +85,11 @@ void GPSTracker::paintEvent(QPaintEvent* pEvent) {
   pen.setWidth(2);
   painter->setPen(pen);
 
-  drawCirle(painter, 15);
-  drawCirle(painter, 30);
-  drawCirle(painter, 45);
-  drawCirle(painter, 60);
-  drawCirle(painter, 75);
+  drawCircle(painter, 15);
+  drawCircle(painter, 30);
+  drawCircle(painter, 45);
+  drawCircle(painter, 60);
+  drawCircle(painter, 75);
 
   // Crosshairs for the ephemeris view
   painter->drawLine(0, 240, 480, 240);
@@ -121,7 +115,7 @@ void GPSTracker::paintEvent(QPaintEvent* pEvent) {
       showInfo = true;
       infoAvailable = false;
     }
-    if (showInfo == true) {
+    if (showInfo) {
       drawInfoBox(painter, coord, &entry);
     }
   }
@@ -144,14 +138,13 @@ void GPSTracker::paintEvent(QPaintEvent* pEvent) {
   }
 
   // draw cursor
-  if (cursorEn == true) {
+  if (cursorEn) {
     QColor cursorColor = *activeTheme->radar_sweep_cursor_color;
     QPen cursorPen(cursorColor);
     cursorPen.setWidth(2);
     painter->setPen(cursorPen);
     QColor cursorCenter(0, 133, 0);
     cursorCenter.setAlphaF(0.0);
-    painter->setBrush(cursorCenter);
     painter->setBrush(cursorCenter);
     painter->drawEllipse(this->cursorX - 10, this->cursorY - 10, 20, 20);
     painter->drawLine(this->cursorX, this->cursorY - 10, this->cursorX, this->cursorY - 20);
@@ -160,22 +153,22 @@ void GPSTracker::paintEvent(QPaintEvent* pEvent) {
     painter->drawLine(this->cursorX + 10, this->cursorY, this->cursorX + 20, this->cursorY);
   }
 
-  // If information is attempting to be displayed render an "i" at the topif (infoEn == true /*&& cursorEn == true*/){
-  if (infoEn == true /*&& cursorEn == true*/) {
-    QFont bold1(activeTheme->titleFont, 18);
-    bold1.setBold(true);  // or Fantasy or AnyStyle or Helvetica
+  // If information is attempting to be displayed render an "i" at the top
+  if (infoEn /*&& cursorEn*/) {
+    QFont bold1(activeTheme->titleFont, 18);  // or Fantasy or AnyStyle or Helvetica
+    bold1.setBold(true);
     painter->setFont(bold1);
     painter->setPen(QPen(Qt::yellow));
     painter->drawText(235, 30, QString("I"));
   }
 
-  label->setPixmap(*pix);
+  label->setPixmap(*pix);  // TODO: - later - label is an odd variable name for that actual radar scope things to be painted to
   delete painter;
   delete pix;
 }
 
-/// draw circles for the range from the center
-void GPSTracker::drawCirle(QPainter* paint, int val) {
+// draw circles for the range from the center
+void GPSTracker::drawCircle(QPainter* paint, int val) {
   float ring = 2.0 * val * 2.666;  // 2.666 is (480/2)/90 for elev range
   int center = ((480 - ring) / 2);
   // QPen pen(activeTheme->radar_sweep_lines_color);
@@ -185,23 +178,16 @@ void GPSTracker::drawCirle(QPainter* paint, int val) {
   paint->drawText(220, (2.666 * (val) + 250), QString::number(val));
 }
 
-/// draw sat in given location x,y and color
+// draw sat in given location x,y and color
 void GPSTracker::drawSat(QPainter* paint, QPoint coord, Satellite* entry) {
   QColor color;
 
   if (entry->azim != 0 && entry->elev != 0) {
-    if (entry->svid >= 100) {
-      color = QColor(255, 0, 0);
-    } else {
-      color = QColor(0, 0, 255);
-    }
-
     if (entry->cno == 0) {
-      color.setRgb(255, 0, 255);  // Tracked but not in position solution
+      color = QColor(255, 0, 255);  // Tracked but not in position solution
+    } else {
+      color = entry->svid >= 100 ? QColor(255, 0, 0) : QColor(0, 0, 255);
     }
-    // else {
-    //     color.setAlphaF(1.0); // In position solution
-    // }
 
     paint->setBrush(QBrush(color));
     paint->setPen(QPen(color));
@@ -210,14 +196,11 @@ void GPSTracker::drawSat(QPainter* paint, QPoint coord, Satellite* entry) {
     paint->drawEllipse(r1);
   }
 }
+
 void GPSTracker::drawInfoBox(QPainter* paint, QPoint coord, Satellite* entry) {
   QColor color;
 
-  if (entry->svid >= 100) {
-    color = QColor(255, 0, 0);
-  } else {
-    color = QColor(0, 0, 255);
-  }
+  color = entry->svid >= 100 ? QColor(255, 0, 0) : QColor(0, 0, 255);
 
   QFont bold(activeTheme->standardFont, 10);  // or Fantasy or AnyStyle or Helvetica
   paint->setFont(bold);
@@ -230,25 +213,18 @@ void GPSTracker::drawInfoBox(QPainter* paint, QPoint coord, Satellite* entry) {
 
   paint->setBrush(QBrush(color));
 
-  QString track_status = "No Track";
-  if (entry->cno != 0) {
-    track_status = "Tracking";
-  }
+  QString track_status = entry->cno == 0 ? "No Track" : "Tracking";
 
-  QString svText = "SV " + QString::number(entry->svid) + " " + track_status;
-  paint->drawText(coord.x() - 70, coord.y() - 50, svText);
-  QString elevText = "Elev = " + QString::number(entry->elev, 'f', 2);
-  paint->drawText(coord.x() - 70, coord.y() - 40, elevText);
-  QString azimText = "Azim = " + QString::number(entry->azim, 'f', 2);
-  paint->drawText(coord.x() - 70, coord.y() - 30, azimText);
-  QString cnoText = "cn0 = " + QString::number(entry->cno, 'f', 2);
-  paint->drawText(coord.x() - 70, coord.y() - 20, cnoText);
+  paint->drawText(coord.x() - 70, coord.y() - 50, "SV " + QString::number(entry->svid) + " " + track_status);
+  paint->drawText(coord.x() - 70, coord.y() - 40, "Elev = " + QString::number(entry->elev, 'f', 2));
+  paint->drawText(coord.x() - 70, coord.y() - 30, "Azim = " + QString::number(entry->azim, 'f', 2));
+  paint->drawText(coord.x() - 70, coord.y() - 20, "cn0 = " + QString::number(entry->cno, 'f', 2));
 }
 
-//// calls get data to return aircraft stuct
+// calls get data to return aircraft struct
 void GPSTracker::getEphemeris() {
   ephemeris = WingletGUI::inst->gpsReceiver->getEphemeris();
   update();
-}  // end getEphemeris
+}
 
 }  // namespace WingletUI

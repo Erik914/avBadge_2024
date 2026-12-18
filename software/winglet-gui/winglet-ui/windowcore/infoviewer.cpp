@@ -58,16 +58,17 @@ void InfoViewer::keyPressEvent(QKeyEvent* event) {
 }
 
 static char nibbleToHexChar(unsigned char nibble) {
-  if (nibble < 10)
+  if (nibble < 10) {
     return '0' + nibble;
-  else if (nibble < 16)
+  } else if (nibble < 16) {
     return 'a' + nibble - 10;
-  else
+  } else {
     return '?';
+  }
 }
 
 void InfoViewer::buildInfoMap() {
-  // Build out the key valu pairs to display
+  // Build out the key value pairs to display
   infoMap.insert("OS Version", QSysInfo::prettyProductName());
   infoMap.insert("Kernel Version", QSysInfo::kernelVersion());
   infoMap.insert("GUI Version", WINGLET_GUI_VERSION);

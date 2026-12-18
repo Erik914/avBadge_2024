@@ -9,7 +9,9 @@ namespace WingletUI {
 WifiEnableSetting::WifiEnableSetting(QObject* parent) : WingletUI::AbstractBoolSetting(parent, "WiFi Enable") {}
 
 void WifiEnableSetting::reportMonitorReady() {
-  if (monitorReady) return;
+  if (monitorReady) {
+    return;
+  }
 
   monitorReady = true;
 
@@ -38,15 +40,21 @@ void WifiEnableSetting::wifiStateChanged(int state, int wifiStrength) {
 }
 
 int WifiEnableSetting::value() const {
-  if (!monitorReady) return cachedWifiOnVal;
+  if (!monitorReady) {
+    return cachedWifiOnVal;
+  }
 
-  if (waitingForStateChange) return -1;
+  if (waitingForStateChange) {
+    return -1;
+  }
 
   return WingletGUI::inst->wifiMon->wifiState() != WifiMonitor::WIFI_OFF;
 }
 
 void WifiEnableSetting::setValue(bool value) {
-  if (!monitorReady) return;
+  if (!monitorReady) {
+    return;
+  }
 
   if (value) {
     WingletGUI::inst->wifiMon->raiseInterface();

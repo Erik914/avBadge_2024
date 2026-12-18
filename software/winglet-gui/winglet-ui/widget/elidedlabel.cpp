@@ -40,11 +40,15 @@ void ElidedLabel::setElideMode(Qt::TextElideMode mode) {
 int ElidedLabel::calcLineStart(int textWidth) {
   if (m_alignment & Qt::AlignHCenter) {
     int start = (width() - textWidth) / 2;
-    if (start < 0) start = 0;
+    if (start < 0) {
+      start = 0;
+    }
     return start;
   } else if (m_alignment & Qt::AlignRight) {
     int start = width() - textWidth;
-    if (start < 0) start = 0;
+    if (start < 0) {
+      start = 0;
+    }
     return start;
   } else {
     return 0;
@@ -75,7 +79,9 @@ QSize ElidedLabel::calcSingleLineSize(int maxWidth, int overrideFontPointSize) {
   }
 
   QFont curFont = font();
-  if (overrideFontPointSize > 0) curFont.setPointSize(overrideFontPointSize);
+  if (overrideFontPointSize > 0) {
+    curFont.setPointSize(overrideFontPointSize);
+  }
 
   QFontMetrics fontMetrics(curFont);
   QString elidedLastLine = fontMetrics.elidedText(m_text, m_elideMode, maxWidth);
@@ -108,7 +114,9 @@ void ElidedLabel::paintEvent(QPaintEvent* event) {
     forever {
       QTextLine line = textLayout.createLine();
 
-      if (!line.isValid()) break;
+      if (!line.isValid()) {
+        break;
+      }
 
       line.setLineWidth(width());
       int newlineIdx = dat.midRef(line.textStart(), line.textLength()).indexOf('\n');

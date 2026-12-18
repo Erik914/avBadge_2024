@@ -25,8 +25,8 @@ hsv rgb2hsv(rgb in) {
   out.v = max;  // v
   delta = max - min;
   if (delta < 0.00001) {
-    out.s = 0;
-    out.h = 0;  // undefined, maybe nan?
+    out.s = 0.0;
+    out.h = 0.0;  // undefined, maybe nan?
     return out;
   }
   if (max > 0.0) {          // NOTE: if Max is == 0, this divide would cause a crash
@@ -38,7 +38,7 @@ hsv rgb2hsv(rgb in) {
     out.h = NAN;  // its now undefined
     return out;
   }
-  if (in.r >= max)                  // > is bogus, just keeps compilor happy
+  if (in.r >= max)                  // > is bogus, just keeps compiler happy
     out.h = (in.g - in.b) / delta;  // between yellow & magenta
   else if (in.g >= max)
     out.h = 2.0 + (in.b - in.r) / delta;  // between cyan & yellow
@@ -88,7 +88,6 @@ rgb hsv2rgb(hsv in) {
       out.g = in.v;
       out.b = t;
       break;
-
     case 3:
       out.r = p;
       out.g = q;
@@ -227,7 +226,7 @@ static inline double led_to_angle(int led) {
   // Pitch between LEDs in radians
   const double led_pitch = 2.0 * M_PI / 20.0;
 
-  // All LEDs are all shifted by half an led distance from north (mounting pegs are aligned)
+  // All LEDs are shifted by half an led distance from north (mounting pegs are aligned)
   // And we are the 9th LED counting clockwise from North
   const double led0_angle = led_pitch * 9.5;
 
@@ -235,8 +234,7 @@ static inline double led_to_angle(int led) {
 }
 
 int rgbled_show_radar_beam(double angle) {
-  // Angle is in radians between 0 and 2*pi, with 0 pointing up from the screen, and the
-  // angle increasing clockwise
+  // Angle is in radians between 0 and 2*pi, with 0 pointing up from the screen, and the angle increasing clockwise
 
   for (int i = 0; i < 20; i++) {
     rgb color = {};
@@ -249,8 +247,7 @@ int rgbled_show_radar_beam(double angle) {
   return 0;
 }
 int rgbled_show_compass(double angle) {
-  // Angle is in radians between 0 and 2*pi, with 0 pointing up from the screen, and the
-  // angle increasing clockwise
+  // Angle is in radians between 0 and 2*pi, with 0 pointing up from the screen, and the angle increasing clockwise
 
   for (int i = 0; i < 20; i++) {
     rgb color = {};
@@ -281,8 +278,7 @@ int rgbled_show_color_wheel(double angle) {
 }
 
 int rgbled_show_shimmer(double angle) {
-  // Angle is in radians between 0 and 2*pi, with 0 pointing up from the screen, and the
-  // angle increasing clockwise
+  // Angle is in radians between 0 and 2*pi, with 0 pointing up from the screen, and the angle increasing clockwise
 
   for (int i = 0; i < 20; i++) {
     rgb color = {};

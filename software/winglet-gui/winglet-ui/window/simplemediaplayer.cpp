@@ -25,7 +25,9 @@ SimpleMediaPlayer::SimpleMediaPlayer(QWidget* parent) : QWidget{parent} {
 }
 
 SimpleMediaPlayer::~SimpleMediaPlayer() {
-  if (movie) delete movie;
+  if (movie) {
+    delete movie;
+  }
   delete label;
 }
 
@@ -35,10 +37,7 @@ void SimpleMediaPlayer::hideEvent(QHideEvent* ev) {
 }
 
 void SimpleMediaPlayer::wheelEvent(QWheelEvent* ev) {
-  int max_num_movies = MAXNUMMOVIES;
-  if (QFile::exists(CUSTOM_MEDIA_URL)) {
-    max_num_movies = MAXNUMMOVIESCUSTOM;
-  }
+  int max_num_movies = QFile::exists(CUSTOM_MEDIA_URL) ? MAXNUMMOVIESCUSTOM : MAXNUMMOVIES;
 
   if (ev->angleDelta().y() > 0) {
     if (this->movIndx < max_num_movies) {
@@ -54,10 +53,7 @@ void SimpleMediaPlayer::wheelEvent(QWheelEvent* ev) {
 }
 
 void SimpleMediaPlayer::keyPressEvent(QKeyEvent* ev) {
-  int max_num_movies = MAXNUMMOVIES;
-  if (QFile::exists(CUSTOM_MEDIA_URL)) {
-    max_num_movies = MAXNUMMOVIESCUSTOM;
-  }
+  int max_num_movies = QFile::exists(CUSTOM_MEDIA_URL) ? MAXNUMMOVIESCUSTOM : MAXNUMMOVIES;
 
   switch (ev->key()) {
     case Qt::Key_Right:
@@ -82,7 +78,7 @@ void SimpleMediaPlayer::startMovie() {
   switch (movIndx) {
     case 0:
     default:
-      movie = new QMovie(":/videos/SpaceDebrie280.gif");
+      movie = new QMovie(":/videos/SpaceDebris280.gif");
       break;
     case 1:
       movie = new QMovie(":/videos/Jupiter.gif");
@@ -109,7 +105,9 @@ void SimpleMediaPlayer::startMovie() {
   label->setMovie(movie);
   movie->start();
 
-  if (prevMovie) delete prevMovie;
+  if (prevMovie) {
+    delete prevMovie;
+  }
 }
 
 void SimpleMediaPlayer::shimmerIncrement() {
@@ -121,28 +119,28 @@ void SimpleMediaPlayer::shimmerIncrement() {
   QImage currentFrame = movie->currentImage();  // Get the current frame as a QImage
 
   if (!currentFrame.isNull()) {
-    /// led mapping to x,y
-    /// 0 278,478
-    /// 1 203,478
-    /// 2 132,454
-    /// 3 70,410
-    /// 4 27,349
-    /// 5 3,278
-    /// 6 3,203
-    /// 7 27,131
-    /// 8 70,70
-    /// 9 132,27
-    /// 10 203,3
-    /// 11 278,3
-    /// 12 349,27
-    /// 13 410,70
-    /// 14 454,131
-    /// 15 477,203
-    /// 16 477,278
-    /// 17 454,349
-    /// 18 410,410
-    /// 19 349,454
-    ///
+    // led mapping to x,y
+    // 0 278,478
+    // 1 203,478
+    // 2 132,454
+    // 3 70,410
+    // 4 27,349
+    // 5 3,278
+    // 6 3,203
+    // 7 27,131
+    // 8 70,70
+    // 9 132,27
+    // 10 203,3
+    // 11 278,3
+    // 12 349,27
+    // 13 410,70
+    // 14 454,131
+    // 15 477,203
+    // 16 477,278
+    // 17 454,349
+    // 18 410,410
+    // 19 349,454
+    //
     QColor pixelColor0 = currentFrame.pixelColor(278, 478);
     QColor pixelColor1 = currentFrame.pixelColor(203, 478);
     QColor pixelColor2 = currentFrame.pixelColor(132, 454);

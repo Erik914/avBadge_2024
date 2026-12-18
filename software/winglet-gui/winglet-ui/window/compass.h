@@ -10,7 +10,9 @@ class Compass : public QWidget {
   Q_OBJECT
  public:
   explicit Compass(QWidget* parent = nullptr);
-  ~Compass();
+
+  QPolygon basicCompass;
+  QPolygon planeCompass;
 
  protected:
   void hideEvent(QHideEvent* ev) override;
@@ -21,7 +23,6 @@ class Compass : public QWidget {
  private:
   void setLed(int idx, bool enable);
 
-  QLabel* label;
   bool planePointer = false;
   double b = 0;
 };

@@ -15,15 +15,15 @@
 
 namespace WingletUI {
 
-#define GPS_EXPIRE_TIME_MS 30000
-
 FlightBoard::FlightBoard(QWidget* parent) : QWidget{parent} {
   // Load the last latitude/longitude readings in
   currentGPS = GPSReading(WingletGUI::inst->settings.lastLatitude(), WingletGUI::inst->settings.lastLongitude(), false);
 
   QPalette tablePalette;
-  tablePalette.setColor(QPalette::Base, Qt::transparent);  // This is the line that makes the background transperancy work
+  tablePalette.setColor(QPalette::Base, Qt::transparent);  // This is the line that makes the background transparency work
   tablePalette.setColor(QPalette::Text, activeTheme->palette.color(QPalette::WindowText));
+
+  tableFont = QFont(activeTheme->standardFont, 9);
 
   tableWidget = new QTableWidget(this);
   tableWidget->setFrameShape(QFrame::NoFrame);
@@ -31,17 +31,30 @@ FlightBoard::FlightBoard(QWidget* parent) : QWidget{parent} {
   tableWidget->setAutoFillBackground(false);
   tableWidget->setBackgroundRole(QPalette::NoRole);
   tableWidget->setVerticalScrollMode(QAbstractItemView::ScrollPerItem);
+  tableWidget->verticalHeader()->setVisible(false);
   tableWidget->setPalette(tablePalette);
-
-  // TO DO: Decide if it's worth changing the sortIndicator arrow to something other than the arrow (ie image)
-  // tableWidget->horizontalHeader()->setStyleSheet("QHeaderView::up-arrow {image: url(':/images/alien_tesla.png'); }");
-
-  // tableWidget->setPalette(palette);
 
   tableWidget->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
   tableWidget->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 
   tableWidget->setGeometry(75, 75, 310, 330);
+
+  const QStringList headers = {"Callsign", "Alt", "Spd", "Hdg", "Dist (nm)", "Last Seen"};
+  tableWidget->setColumnCount(headers.size());
+  tableWidget->setHorizontalHeaderLabels(headers);
+  connect(activeTheme, SIGNAL(colorPaletteChanged()), this, SLOT(refreshTitleColors()));
+  refreshTitleColors();
+  // tableWidget->setColumnWidth(0, 75);
+  // tableWidget->setColumnWidth(1, 60);
+  // tableWidget->setColumnWidth(2, 60);
+  // tableWidget->setColumnWidth(3, 40);
+  // tableWidget->setColumnWidth(4, 75);
+  tableWidget->setColumnWidth(0, 60);
+  tableWidget->setColumnWidth(1, 50);
+  tableWidget->setColumnWidth(2, 40);
+  tableWidget->setColumnWidth(3, 40);
+  tableWidget->setColumnWidth(4, 60);
+  tableWidget->setColumnWidth(5, 60);
 
   avLogoLabel = new QLabel(this);
   activeTheme->renderBgAvLogo(avLogoLabel);
@@ -62,7 +75,7 @@ FlightBoard::FlightBoard(QWidget* parent) : QWidget{parent} {
   int x_pos = (480 - labelSize.rwidth()) / 2;
   titleLabel->setGeometry(x_pos, 25, labelSize.rwidth(), 30);
 
-  // TO DO: Determine what level of clutter we want on the display
+  // TODO: Determine what level of clutter we want on the display
   statusBar = new StatusBar(this);
 
   setGeometry(0, 0, 480, 480);
@@ -70,9 +83,9 @@ FlightBoard::FlightBoard(QWidget* parent) : QWidget{parent} {
   QTimer* tir = new QTimer(this);
   getAirTraffic();
 
-  //// get aircraft structy form getData()
-  connect(tir, SIGNAL(timeout()), this, SLOT(getAirTraffic()));
-  // start is base on milliseconds
+  // get aircraft struct from getData()
+  connect(tir, &QTimer::timeout, this, &FlightBoard::getAirTraffic);
+  // start is based on milliseconds
   tir->start(100);
 
   // Setup LEDs
@@ -98,27 +111,13 @@ void FlightBoard::getAirTraffic() {
     currentGPS = reading;
   }
 
-  tableWidget->clearContents();
+  tableWidget->setRowCount(0);
   tableWidget->setSortingEnabled(false);
   tableWidget->setRowCount(airspace.size());
 
-  tableWidget->setColumnCount(5);
-  headers << "Callsign" << "Alt" << "Speed" << "Hdg" << "Dist (nm)";
-  tableWidget->setHorizontalHeaderLabels(headers);
-  connect(activeTheme, SIGNAL(colorPaletteChanged()), this, SLOT(refreshTitleColors()));
-  refreshTitleColors();
-  tableWidget->setColumnWidth(0, 75);
-  tableWidget->setColumnWidth(1, 60);
-  tableWidget->setColumnWidth(2, 60);
-  tableWidget->setColumnWidth(3, 40);
-  tableWidget->setColumnWidth(4, 75);
+  totalsLabel->setText(QString("Total Aircraft: ") + QString::number(airspace.size()));
 
-  QString totals = QString("Total Aircraft: ");
-  int num_elements = airspace.size();
-  QString count = QString::number(num_elements);
-  QString together = totals + count;
-  totalsLabel->setText(together);
-
+  QDateTime currentTime = QDateTime::currentDateTimeUtc();
   int row = 0;
   QMapIterator<quint32, Aircraft> i(airspace);
   while (i.hasNext()) {
@@ -133,12 +132,10 @@ void FlightBoard::getAirTraffic() {
       callSignItem->setForeground(QBrush(activeTheme->palette.color(QPalette::Midlight)));
     }
 
-    callSignItem->setFont(QFont(activeTheme->standardFont, 9));
-
     QTableWidgetItem* altItem = new QTableWidgetItem();
     if (entry.altValid) {
       altItem->setData(Qt::DisplayRole, entry.alt);
-    } else if (entry.onGroundValid) {
+    } else if (entry.onGroundValid && entry.isOnGround) {
       altItem->setData(Qt::DisplayRole, QString("GND"));
     } else {
       altItem->setData(Qt::DisplayRole, "-");
@@ -165,20 +162,31 @@ void FlightBoard::getAirTraffic() {
       distItem->setData(Qt::DisplayRole, qRound(entry.distance * 100.0f) / 100.0f);  // Round the number for display purposes, but keep as number
     }
 
-    callSignItem->setFont(QFont(activeTheme->standardFont, 9));
+    QTableWidgetItem* timeItem = new QTableWidgetItem();
+    qint64 diff = entry.timestamp.secsTo(currentTime);
+    if (diff < 60) {
+      timeItem->setData(Qt::DisplayRole, diff);
+    } else {
+      timeItem->setData(Qt::DisplayRole, "1+ min");
+    }
+
+    callSignItem->setFont(tableFont);
     callSignItem->setTextAlignment(Qt::AlignLeft | Qt::AlignVCenter);
 
-    altItem->setFont(QFont(activeTheme->standardFont, 9));
+    altItem->setFont(tableFont);
     altItem->setTextAlignment(Qt::AlignCenter);
 
-    speedItem->setFont(QFont(activeTheme->standardFont, 9));
+    speedItem->setFont(tableFont);
     speedItem->setTextAlignment(Qt::AlignCenter);
 
-    hdgItem->setFont(QFont(activeTheme->standardFont, 9));
+    hdgItem->setFont(tableFont);
     hdgItem->setTextAlignment(Qt::AlignCenter);
 
-    distItem->setFont(QFont(activeTheme->standardFont, 9));
+    distItem->setFont(tableFont);
     distItem->setTextAlignment(Qt::AlignCenter);
+
+    timeItem->setFont(tableFont);
+    timeItem->setTextAlignment(Qt::AlignCenter);
 
     // Set items in the QTableWidget
     tableWidget->setItem(row, 0, callSignItem);
@@ -186,19 +194,14 @@ void FlightBoard::getAirTraffic() {
     tableWidget->setItem(row, 2, speedItem);
     tableWidget->setItem(row, 3, hdgItem);
     tableWidget->setItem(row, 4, distItem);
+    tableWidget->setItem(row, 5, timeItem);
 
     row++;
   }
 
-  tableWidget->verticalHeader()->setVisible(false);
-
-  if (doSort == true) {
+  if (doSort) {
     tableWidget->setSortingEnabled(true);
-    if (sortDesc == true) {
-      tableWidget->sortByColumn(col_index_sorting, Qt::DescendingOrder);
-    } else {
-      tableWidget->sortByColumn(col_index_sorting, Qt::AscendingOrder);
-    }
+    tableWidget->sortByColumn(col_index_sorting, sortDesc ? Qt::DescendingOrder : Qt::AscendingOrder);
   }
 }
 
@@ -213,23 +216,26 @@ void FlightBoard::keyPressEvent(QKeyEvent* ev) {
       update();
       break;
     case Qt::Key_Return:
-      // qDebug() << "return captured";
       doSort = !doSort;
       update();
       break;
     case Qt::Key_Left:
-      col_index_sorting -= 1;
-      if (col_index_sorting < 0) {
-        col_index_sorting = 4;
+      if (doSort) {
+        col_index_sorting -= 1;
+        if (col_index_sorting < 0) {
+          col_index_sorting = 4;
+        }
+        update();
       }
-      update();
       break;
     case Qt::Key_Right:
-      col_index_sorting += 1;
-      if (col_index_sorting >= 5) {
-        col_index_sorting = 0;
+      if (doSort) {
+        col_index_sorting += 1;
+        if (col_index_sorting >= 5) {
+          col_index_sorting = 0;
+        }
+        update();
       }
-      update();
       break;
     default:
       ev->ignore();  // Ignore and let other widgets process (ie "B" back button)
@@ -240,7 +246,7 @@ void FlightBoard::wheelEvent(QWheelEvent* event) {
   QPoint numDegrees = event->angleDelta();
 
   if (!numDegrees.isNull()) {
-    int delta = numDegrees.y() / 30;
+    int delta = numDegrees.y() / 120;
     // qDebug() << "Going to scroll a QTableWidget: " << delta;
     tableWidget->verticalScrollBar()->setValue(tableWidget->verticalScrollBar()->value() + delta);
     tableWidget->update();
@@ -249,11 +255,10 @@ void FlightBoard::wheelEvent(QWheelEvent* event) {
 }
 
 void FlightBoard::refreshTitleColors() {
-  QPalette::ColorRole textColorRole = activeTheme->inDarkMode() ? QPalette::BrightText : QPalette::WindowText;
-  QColor textColor = activeTheme->palette.color(textColorRole);
+  QColor textColor = activeTheme->palette.color(activeTheme->inDarkMode() ? QPalette::BrightText : QPalette::WindowText);
   QColor bgColor = activeTheme->palette.color(QPalette::Midlight);
   for (int i = 0; i < tableWidget->horizontalHeader()->count(); i++) {
-    tableWidget->horizontalHeaderItem(i)->setFont(QFont(activeTheme->standardFont, 9));
+    tableWidget->horizontalHeaderItem(i)->setFont(tableFont);
     tableWidget->horizontalHeaderItem(i)->setBackground(bgColor);
     tableWidget->horizontalHeaderItem(i)->setForeground(textColor);
   }

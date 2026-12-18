@@ -14,13 +14,11 @@
 
 namespace WingletUI {
 
-#define GPS_EXPIRE_TIME_MS 30000
-
 GPSBoard::GPSBoard(QWidget* parent) : QWidget{parent} {
   // Load the last latitude/longitude readings in
   currentGPS = GPSReading(WingletGUI::inst->settings.lastLatitude(), WingletGUI::inst->settings.lastLongitude(), false);
 
-  palette.setColor(QPalette::Base, Qt::transparent);  // This is the line that makes the background transperancy work
+  palette.setColor(QPalette::Base, Qt::transparent);  // This is the line that makes the background transparency work
   palette.setColor(QPalette::Text, activeTheme->palette.color(QPalette::WindowText));
 
   QPalette titlePalette;
@@ -73,10 +71,28 @@ GPSBoard::GPSBoard(QWidget* parent) : QWidget{parent} {
   mainTable->setColumnWidth(2, 60);
   mainTable->setColumnWidth(3, 80);
 
+  latItem = new QTableWidgetItem();
+  lonItem = new QTableWidgetItem();
+  mslItem = new QTableWidgetItem();
+  velItem = new QTableWidgetItem();
+  pdopItem = new QTableWidgetItem();
+  hdopItem = new QTableWidgetItem();
+  vdopItem = new QTableWidgetItem();
+  zuluItem = new QTableWidgetItem();
+
+  mainTable->setItem(0, 1, latItem);
+  mainTable->setItem(1, 1, lonItem);
+  mainTable->setItem(2, 1, mslItem);
+  mainTable->setItem(3, 1, velItem);
+  mainTable->setItem(0, 3, pdopItem);
+  mainTable->setItem(1, 3, hdopItem);
+  mainTable->setItem(2, 3, vdopItem);
+  mainTable->setItem(3, 3, zuluItem);
+
   // Display the Satellite information that is also supporting the badge
   satelliteLabel = new QLabel("Satellites Tracked", this);
   satelliteLabel->setFont(QFont(activeTheme->fancyFont, 10));
-  satelliteLabel->setGeometry(100, 220, 250, 26);
+  satelliteLabel->setGeometry(100, 220, 260, 26);
 
   tableWidget = new QTableWidget(this);
   tableWidget->setFrameShape(QFrame::NoFrame);
@@ -94,10 +110,20 @@ GPSBoard::GPSBoard(QWidget* parent) : QWidget{parent} {
 
   tableWidget->setGeometry(100, 250, 240, 160);
 
+  tableFont = QFont(activeTheme->standardFont, 9);
+
+  const QStringList headers = {"SV ID", "Elev", "Azim", "CN0"};
+  tableWidget->setColumnCount(headers.size());
+  tableWidget->setHorizontalHeaderLabels(headers);
+  for (int i = 0; i < tableWidget->columnCount(); i++) {
+    tableWidget->horizontalHeaderItem(i)->setFont(tableFont);
+    tableWidget->setColumnWidth(i, 60);
+  }
+
   avLogoLabel = new QLabel(this);
   activeTheme->renderBgAvLogo(avLogoLabel);
 
-  // TO DO: Determine what level of clutter we want on the display
+  // TODO: Determine what level of clutter we want on the display
   statusBar = new StatusBar(this);
 
   setGeometry(0, 0, 480, 480);
@@ -105,22 +131,27 @@ GPSBoard::GPSBoard(QWidget* parent) : QWidget{parent} {
   QTimer* tir = new QTimer(this);
   getGPS();
 
-  avLogoLabel = new QLabel(this);
-  activeTheme->renderBgAvLogo(avLogoLabel);
-
-  //// get gps structy from getData()
-  connect(tir, SIGNAL(timeout()), this, SLOT(getGPS()));
+  // get gps struct from getData()
+  connect(tir, &QTimer::timeout, this, &GPSBoard::getGPS);
 
   // Set LED theme.
   WingletGUI::inst->ledControl->setLedTheme(WingletGUI::inst->ledControl->gps_led_theme);
 
-  // start is base on milliseconds
+  // start is based on milliseconds
   tir->start(500);
 }
 
 GPSBoard::~GPSBoard() {
   WingletGUI::inst->ledControl->setLedTheme(WingletGUI::inst->ledControl->no_led_theme);
   delete avLogoLabel;
+  delete latItem;
+  delete lonItem;
+  delete mslItem;
+  delete velItem;
+  delete pdopItem;
+  delete hdopItem;
+  delete vdopItem;
+  delete zuluItem;
   delete tableWidget;
   delete titleLabel;
   delete statusBar;
@@ -129,52 +160,45 @@ GPSBoard::~GPSBoard() {
 }
 
 void GPSBoard::getGPS() {
-  currentGPS = WingletGUI::inst->gpsReceiver->lastReading();
   ephemeris = WingletGUI::inst->gpsReceiver->getEphemeris();
   constellation = WingletGUI::inst->gpsReceiver->getConstellation();
-  auto reading = WingletGUI::inst->gpsReceiver->lastReading();
+  GPSReading reading = WingletGUI::inst->gpsReceiver->lastReading();
   if (reading.valid) {
     currentGPS = reading;
   }
 
   // qDebug() << "Constellation posStatus = " << constellation.posStatus;
 
-  if (constellation.posStatus == GPSReceiver::PosState::POS_INVALID) {
-    posStatusLabel->setText(QString("Status: Acquisition"));
-  } else if (constellation.posStatus == GPSReceiver::PosState::POS_2D) {
-    posStatusLabel->setText(QString("Status: 2D Solution"));
-  } else if (constellation.posStatus == GPSReceiver::PosState::POS_3D) {
-    posStatusLabel->setText(QString("Status: 3D Solution"));
-  } else {
-    posStatusLabel->setText(QString("Status: Fault"));
+  switch (constellation.posStatus) {
+    case GPSReceiver::PosState::POS_INVALID:
+      posStatusLabel->setText(QStringLiteral("Status: Acquisition"));
+      break;
+    case GPSReceiver::PosState::POS_2D:
+      posStatusLabel->setText(QStringLiteral("Status: 2D Solution"));
+      break;
+    case GPSReceiver::PosState::POS_3D:
+      posStatusLabel->setText(QStringLiteral("Status: 3D Solution"));
+      break;
+    case GPSReceiver::PosState::POS_UNKNOWN:
+      posStatusLabel->setText(QStringLiteral("Status: Fault"));
+      break;
   }
 
-  satelliteLabel->setText(QString("Satellites Tracked: %1").arg(constellation.satsTracked));
+  satelliteLabel->setText(QStringLiteral("Satellites Tracked: %1").arg(constellation.satsTracked));
 
-  mainTable->setItem(0, 1, new QTableWidgetItem(QString::number(currentGPS.latitude)));
-  mainTable->setItem(1, 1, new QTableWidgetItem(QString::number(currentGPS.longitude)));
-  mainTable->setItem(2, 1, new QTableWidgetItem(QString::number(constellation.msl)));
-  mainTable->setItem(3, 1, new QTableWidgetItem(QString::number(currentGPS.speedKnots)));
+  latItem->setText(QString::number(currentGPS.latitude));
+  lonItem->setText(QString::number(currentGPS.longitude));
+  mslItem->setText(QString::number(constellation.msl));
+  velItem->setText(QString::number(currentGPS.speedKnots));
 
-  mainTable->setItem(0, 3, new QTableWidgetItem(QString::number(constellation.pdop)));
-  mainTable->setItem(1, 3, new QTableWidgetItem(QString::number(constellation.hdop)));
-  mainTable->setItem(2, 3, new QTableWidgetItem(QString::number(constellation.vdop)));
-  mainTable->setItem(3, 3, new QTableWidgetItem(currentGPS.timestamp.toString("hh:mm:ss")));
+  pdopItem->setText(QString::number(constellation.pdop));
+  hdopItem->setText(QString::number(constellation.hdop));
+  vdopItem->setText(QString::number(constellation.vdop));
+  zuluItem->setText(currentGPS.timestamp.toString(QStringLiteral("hh:mm:ss")));
 
-  tableWidget->clearContents();
+  tableWidget->setRowCount(0);
   tableWidget->setSortingEnabled(false);
   tableWidget->setRowCount(ephemeris.size());
-
-  tableWidget->setColumnCount(4);
-  headers << "SV ID" << "Elev" << "Azim" << "CN0";
-  tableWidget->setHorizontalHeaderLabels(headers);
-  for (int i = 0; i < 4; i++) {
-    tableWidget->horizontalHeaderItem(i)->setFont(QFont(activeTheme->standardFont, 9));
-  }
-  tableWidget->setColumnWidth(0, 60);
-  tableWidget->setColumnWidth(1, 60);
-  tableWidget->setColumnWidth(2, 60);
-  tableWidget->setColumnWidth(3, 60);
 
   int row = 0;
   QMapIterator<quint32, Satellite> i(ephemeris);
@@ -187,16 +211,16 @@ void GPSBoard::getGPS() {
     QTableWidgetItem* azim = new QTableWidgetItem(QString::number(entry.azim));
     QTableWidgetItem* cno = new QTableWidgetItem(QString::number(entry.cno));
 
-    svID->setFont(QFont(activeTheme->standardFont, 9));
+    svID->setFont(tableFont);
     svID->setTextAlignment(Qt::AlignCenter);
 
-    elev->setFont(QFont(activeTheme->standardFont, 9));
+    elev->setFont(tableFont);
     elev->setTextAlignment(Qt::AlignCenter);
 
-    azim->setFont(QFont(activeTheme->standardFont, 9));
+    azim->setFont(tableFont);
     azim->setTextAlignment(Qt::AlignCenter);
 
-    cno->setFont(QFont(activeTheme->standardFont, 9));
+    cno->setFont(tableFont);
     cno->setTextAlignment(Qt::AlignCenter);
 
     // Set items in the QTableWidget
@@ -208,13 +232,9 @@ void GPSBoard::getGPS() {
     row++;
   }
 
-  if (doSort == true) {
+  if (doSort) {
     tableWidget->setSortingEnabled(true);
-    if (sortDesc == true) {
-      tableWidget->sortByColumn(col_index_sorting, Qt::DescendingOrder);
-    } else {
-      tableWidget->sortByColumn(col_index_sorting, Qt::AscendingOrder);
-    }
+    tableWidget->sortByColumn(col_index_sorting, sortDesc ? Qt::DescendingOrder : Qt::AscendingOrder);
   }
 
   WingletGUI::inst->ledControl->stepLedTheme(constellation.satsTracked);
@@ -235,18 +255,22 @@ void GPSBoard::keyPressEvent(QKeyEvent* ev) {
       update();
       break;
     case Qt::Key_Left:
-      col_index_sorting -= 1;
-      if (col_index_sorting < 0) {
-        col_index_sorting = 3;
+      if (doSort) {
+        col_index_sorting -= 1;
+        if (col_index_sorting < 0) {
+          col_index_sorting = tableWidget->columnCount() - 1;
+        }
+        update();
       }
-      update();
       break;
     case Qt::Key_Right:
-      col_index_sorting += 1;
-      if (col_index_sorting >= 4) {
-        col_index_sorting = 0;
+      if (doSort) {
+        col_index_sorting += 1;
+        if (col_index_sorting >= tableWidget->columnCount()) {
+          col_index_sorting = 0;
+        }
+        update();
       }
-      update();
       break;
     default:
       ev->ignore();  // Ignore and let other widgets process (ie "B" back button)
@@ -257,7 +281,7 @@ void GPSBoard::wheelEvent(QWheelEvent* event) {
   QPoint numDegrees = event->angleDelta();
 
   if (!numDegrees.isNull()) {
-    int delta = numDegrees.y() / 30;
+    int delta = numDegrees.y() / 9;
     // qDebug() << "Going to scroll a QTableWidget: " << delta;
     tableWidget->verticalScrollBar()->setValue(tableWidget->verticalScrollBar()->value() + delta);
     tableWidget->update();

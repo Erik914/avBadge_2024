@@ -77,15 +77,25 @@ GPIOControl::GPIOControl(QObject* parent) : QObject{parent} {
 }
 
 GPIOControl::~GPIOControl() {
-  if (extAntLine) gpiod_line_release(extAntLine);
-  if (saoPowerEnLine) gpiod_line_release(saoPowerEnLine);
-  if (saoI2CPullEnLine) gpiod_line_release(saoI2CPullEnLine);
+  if (extAntLine) {
+    gpiod_line_release(extAntLine);
+  }
+  if (saoPowerEnLine) {
+    gpiod_line_release(saoPowerEnLine);
+  }
+  if (saoI2CPullEnLine) {
+    gpiod_line_release(saoI2CPullEnLine);
+  }
 
-  if (gpioChip) gpiod_chip_close(gpioChip);
+  if (gpioChip) {
+    gpiod_chip_close(gpioChip);
+  }
 }
 
 void GPIOControl::externalAntennaChanged(bool extAnt) {
-  if (!extAntLine) return;
+  if (!extAntLine) {
+    return;
+  }
 
   if (gpiod_line_set_value(extAntLine, extAnt)) {
     qWarning("Failed to set external antenna: %d", errno);
@@ -93,13 +103,17 @@ void GPIOControl::externalAntennaChanged(bool extAnt) {
 }
 
 void GPIOControl::saoPowerEnChanged(bool powerEn) {
-  if (!saoPowerEnLine) return;
+  if (!saoPowerEnLine) {
+    return;
+  }
 
   if (gpiod_line_set_value(saoPowerEnLine, powerEn)) {
     qWarning("Failed to set SAO Power Enable: %d", errno);
   }
 
-  if (!saoI2CPullEnLine) return;
+  if (!saoI2CPullEnLine) {
+    return;
+  }
 
   // Same as for i2c pull changed, can only have pull when power is enabled
   bool saoI2CPullLvl = !settings->saoI2CPullEn() || !powerEn;
@@ -110,7 +124,9 @@ void GPIOControl::saoPowerEnChanged(bool powerEn) {
 }
 
 void GPIOControl::saoI2CPullEnChanged(bool pullEn) {
-  if (!saoI2CPullEnLine || !saoPowerEnLine) return;
+  if (!saoI2CPullEnLine || !saoPowerEnLine) {
+    return;
+  }
 
   // Note pull up enable is inverted from the value (false enables pull ups)
   // SAO Pull Enable can only work if both SAO power enable is true and I2C pull is true (or else we'll get leakage)

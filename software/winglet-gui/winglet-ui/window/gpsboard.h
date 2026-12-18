@@ -35,7 +35,7 @@ class GPSBoard : public QWidget {
   GPSConstellation constellation;
 
   QTableWidget* tableWidget;
-  QStringList headers;
+  QFont tableFont;
   QPalette palette;
 
   QLabel* titleLabel;
@@ -45,6 +45,14 @@ class GPSBoard : public QWidget {
   bool sortDesc = true;
   int col_index_sorting = 0;
 
+  QTableWidgetItem* latItem;
+  QTableWidgetItem* lonItem;
+  QTableWidgetItem* mslItem;
+  QTableWidgetItem* velItem;
+  QTableWidgetItem* pdopItem;
+  QTableWidgetItem* hdopItem;
+  QTableWidgetItem* vdopItem;
+  QTableWidgetItem* zuluItem;
   QTableWidget* mainTable;
 
   QLabel* posStatusLabel;

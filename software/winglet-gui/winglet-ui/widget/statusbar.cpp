@@ -20,7 +20,7 @@ StatusBar::StatusBar(QWidget* parent) : QWidget{parent} {
   connect(&WingletGUI::inst->settings, SIGNAL(timeFormat12hrChanged(bool)), this, SLOT(timeFormatChanged(bool)));
 
   dateTimeLabel = new QLabel(this);
-  dateTimeLabel->setText("Sat\nMar 14\n21:23");
+  dateTimeLabel->setText("Sat\nMar 14\n21:23 AM");
   dateTimeLabel->setForegroundRole(QPalette::WindowText);
   dateTimeLabel->setAlignment(Qt::AlignCenter);
   dateTimeLabel->setFont(QFont(activeTheme->standardFont, 14));
@@ -28,20 +28,28 @@ StatusBar::StatusBar(QWidget* parent) : QWidget{parent} {
   moveCenter(dateTimeLabel, width() - 42, height() / 2);
 
   // Add the icons
-  batteryIcon = new QLabel(this);
-  setBattIcon(BATT_UNKNOWN);
-  batteryIcon->setFixedSize(batteryIcon->sizeHint());
-  moveCenter(batteryIcon, width() - 50, height() / 2 - 60);
-
   wifiIcon = new QLabel(this);
   wifiIcon->setPixmap(wifi_off);
   wifiIcon->setFixedSize(wifiIcon->sizeHint());
   moveCenter(wifiIcon, width() - 72, height() / 2 - 115);
 
+  batteryLabel = new QLabel(this);
+  batteryLabel->setText("100%");
+  batteryLabel->setForegroundRole(QPalette::WindowText);
+  batteryLabel->setAlignment(Qt::AlignRight);
+  batteryLabel->setFont(QFont(activeTheme->standardFont, 14));
+  batteryLabel->setFixedSize(batteryLabel->sizeHint());
+  moveCenter(batteryLabel, width() - 72, height() / 2 - 60);
+
+  batteryIcon = new QLabel(this);
+  setBattIcon(BATT_UNKNOWN);
+  batteryIcon->setFixedSize(batteryIcon->sizeHint());
+  moveCenter(batteryIcon, width() - 42, height() / 2 - 60);
+
   locationIcon = new QLabel(this);
   locationIcon->setPixmap(location_off);
   locationIcon->setFixedSize(locationIcon->sizeHint());
-  moveCenter(locationIcon, width() - 50, height() / 2 + 70);
+  moveCenter(locationIcon, width() - 42, height() / 2 + 60);
 
   adsbIcon = new QLabel(this);
   adsbIcon->setPixmap(adsb_off);
@@ -60,9 +68,10 @@ StatusBar::StatusBar(QWidget* parent) : QWidget{parent} {
 StatusBar::~StatusBar() {
   delete timeRefresh;
   delete dateTimeLabel;
+  delete batteryLabel;
+  delete wifiIcon;
   delete batteryIcon;
   delete locationIcon;
-  delete wifiIcon;
   delete adsbIcon;
 }
 
@@ -94,7 +103,7 @@ void StatusBar::timeRefreshCallback() {
     dateTimeLabel->setText("No\nTime");
   } else {
     const QString format24hr = QStringLiteral("ddd\nMMM d\nH:mm");
-    const QString format12hr = QStringLiteral("ddd\nMMM d\nh:mm\nAP");
+    const QString format12hr = QStringLiteral("ddd\nMMM d\nh:mm AP");
 
     dateTimeLabel->setText(now.toString(WingletGUI::inst->settings.timeFormat12hr() ? format12hr : format24hr));
   }
@@ -103,16 +112,17 @@ void StatusBar::timeRefreshCallback() {
 void StatusBar::updateWifiIcon(int state, int strength) {
   switch (state) {
     case WifiMonitor::WIFI_CONNECTED:
-      if (strength >= 80)
+      if (strength >= 80) {
         wifiIcon->setPixmap(wifi_conn_4bar);
-      else if (strength >= 60)
+      } else if (strength >= 60) {
         wifiIcon->setPixmap(wifi_conn_3bar);
-      else if (strength >= 40)
+      } else if (strength >= 40) {
         wifiIcon->setPixmap(wifi_conn_2bar);
-      else if (strength >= 20)
+      } else if (strength >= 20) {
         wifiIcon->setPixmap(wifi_conn_1bar);
-      else
+      } else {
         wifiIcon->setPixmap(wifi_conn_0bar);
+      }
       break;
     case WifiMonitor::WIFI_CONNECTING:
       wifiIcon->setPixmap(wifi_connecting);
@@ -128,38 +138,45 @@ void StatusBar::updateWifiIcon(int state, int strength) {
 }
 
 void StatusBar::updateBatteryState(int state, int percentage) {
+#define BATT_FULL 95
+#define BATT_6BAR 85
+#define BATT_5BAR 70
+#define BATT_4BAR 55
+#define BATT_3BAR 40
+#define BATT_2BAR 25
+#define BATT_1BAR 10
   if (state == BattMonitor::BATT_DISCHARGING) {
-    if (percentage >= 95) {
+    if (percentage >= BATT_FULL) {
       setBattIcon(BATT_DSG_FULL);
-    } else if (percentage >= 85) {
+    } else if (percentage >= BATT_6BAR) {
       setBattIcon(BATT_DSG_6BAR);
-    } else if (percentage >= 75) {
+    } else if (percentage >= BATT_5BAR) {
       setBattIcon(BATT_DSG_5BAR);
-    } else if (percentage >= 65) {
+    } else if (percentage >= BATT_4BAR) {
       setBattIcon(BATT_DSG_4BAR);
-    } else if (percentage >= 45) {
+    } else if (percentage >= BATT_3BAR) {
       setBattIcon(BATT_DSG_3BAR);
-    } else if (percentage >= 25) {
+    } else if (percentage >= BATT_2BAR) {
       setBattIcon(BATT_DSG_2BAR);
-    } else if (percentage >= 10) {
+    } else if (percentage >= BATT_1BAR) {
       setBattIcon(BATT_DSG_1BAR);
     } else {
       setBattIcon(BATT_DSG_0BAR);
     }
   } else if (state == BattMonitor::BATT_CHARGING) {
-    if (percentage >= 95) {
+    if (percentage >= BATT_FULL) {
       setBattIcon(BATT_CHG_FULL);
-    } else if (percentage >= 85) {
+    } else if (percentage >= BATT_6BAR) {
       setBattIcon(BATT_CHG_6BAR);
-    } else if (percentage >= 75) {
+    } else if (percentage >= BATT_5BAR) {
       setBattIcon(BATT_CHG_5BAR);
-    } else if (percentage >= 65) {
+    } else if (percentage >= BATT_4BAR) {
       setBattIcon(BATT_CHG_4BAR);
-    } else if (percentage >= 45) {
+    } else if (percentage >= BATT_3BAR) {
       setBattIcon(BATT_CHG_3BAR);
-    } else if (percentage >= 25) {
+    } else if (percentage >= BATT_2BAR) {
       setBattIcon(BATT_CHG_2BAR);
-    } else if (percentage >= 10) {
+    } else if (percentage >= BATT_1BAR) {
       setBattIcon(BATT_CHG_1BAR);
     } else {
       setBattIcon(BATT_CHG_1BAR);
@@ -167,6 +184,8 @@ void StatusBar::updateBatteryState(int state, int percentage) {
   } else {
     setBattIcon(BATT_UNKNOWN);
   }
+
+  batteryLabel->setText(state != BattMonitor::BATT_UNKNOWN ? QStringLiteral("%1%").arg(percentage) : QStringLiteral("--%"));
 }
 
 void StatusBar::setBattIcon(BattIcon icon) {

@@ -10,8 +10,20 @@
 
 namespace WingletUI {
 
+enum MessageType {
+  NOT_SET = 0,
+  ES_IDENT_AND_CATEGORY = 1,
+  ES_SURFACE_POSITION = 2,
+  ES_AIRBORNE_POSITION = 3,
+  ES_AIRBORNE_VELOCITY = 4,
+  SURVEILLANCE_ALT = 5,
+  SURVEILLANCE_ID = 6,
+  AIR_TO_AIR = 7,
+  ALL_CALL_REPLY = 8
+};
+
 struct Aircraft {
-  int messageType = 0;        /* Message recieved type */
+  MessageType type = NOT_SET; /* Message received type */
   quint32 icao24 = 0;         /* ADSHex ** Key ID for building array ** */
   QString callSign = "-----"; /* Flight number */
   int alt = 0;                /* Altitude */
@@ -24,7 +36,7 @@ struct Aircraft {
   float planeTrack = 0;
   bool isOnGround = false;
 
-  float distance = nanf("");  // Initializes distnace as a quiet NaN       // Have distance calculate on receipt of message (vice every paint)
+  float distance = nanf("");  // Initializes distance as a quiet NaN   // Have distance calculate on receipt of message (vs every paint)
   float bearing = nanf("");   // Initialize bearing as a quiet NaN
 
   bool callSignValid = false;

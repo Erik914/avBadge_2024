@@ -41,7 +41,21 @@ WingletTheme::WingletTheme() {
 }
 
 void WingletTheme::setColorModePalette(bool darkMode) {
-  if (m_inDarkMode == darkMode) return;
+  if (m_inDarkMode == darkMode) {
+    return;
+  }
+
+  QString targetDirPath("/var/apps/winglet-gui/style/");
+  QString targetFile("style.json");
+  QString sourceResourcePath("style_dark.json");
+  QString targetFilePath("style.json");
+  // 1. Ensure the target directory exists
+  QDir dir(targetDirPath);
+  if (!dir.exists()) {
+    if (!dir.mkpath(".")) {  // Create the directory, '.' refers to the path in QDir constructor
+      qCritical() << "Failed to create directory for style file:" << targetDirPath;
+    }
+  }
 
   if (darkMode) {
     palette.setColor(QPalette::HighlightedText, QColor("#0a7985"));
@@ -61,34 +75,7 @@ void WingletTheme::setColorModePalette(bool darkMode) {
     palette.setColor(QPalette::Base, QColor("#36454F"));
     palette.setColor(QPalette::Midlight, QColor("#36454F"));
 
-    /// If you want white maps delete the style.json
-    ///    Default is white mode for the plugin
-    ///
-    /// If you wnat dark maps copy the style_dark.json into style.json
-    ///
-    /// For the Badge the default style.json is Dark Maps
-    ///
-
-    QString targetDirPath("/var/apps/winglet-gui/style/");
-    QString targetFile("style.json");
-    QString sourceResourcePath("style_dark.json");
-    QString targetFilePath("style.json");
-    // 1. Ensure the target directory exists
-    QDir dir(targetDirPath);
-    if (!dir.exists()) {
-      if (!dir.mkpath(".")) {  // Create the directory, '.' refers to the path in QDir constructor
-        qCritical() << "Failed to create directory for style file:" << targetDirPath;
-      }
-    }
-
-    // 2. Remove any existing style.json at the target location
-    // this will remove style.json which will make the maps white
-    if (QFile::exists(dir.filePath(targetFile))) {
-      // do nothing
-    }
-
-    // 3. Copy the selected theme file from resources to the target location
-    // this will cp style_dark.json to style.json which will make the maps dark
+    // This will cp style_dark.json to style.json which will make the maps dark
     if (!QFile::copy(dir.filePath(sourceResourcePath), dir.filePath(targetFilePath))) {
     }
 
@@ -109,20 +96,7 @@ void WingletTheme::setColorModePalette(bool darkMode) {
     palette.setColor(QPalette::Base, QColor("#A9A9A9"));
     palette.setColor(QPalette::Midlight, QColor("#A9A9A9"));
 
-    QString targetDirPath("/var/apps/winglet-gui/style/");
-    QString targetFile("style.json");
-    QString sourceResourcePath("style_dark.json");
-    QString targetFilePath("style.json");
-    // 1. Ensure the target directory exists
-    QDir dir(targetDirPath);
-    if (!dir.exists()) {
-      if (!dir.mkpath(".")) {  // Create the directory, '.' refers to the path in QDir constructor
-        qCritical() << "Failed to create directory for style file:" << targetDirPath;
-      }
-    }
-
-    // 2. Remove any existing style.json at the target location
-    // this will remove style.json which will make the maps white
+    // This will remove style.json which will make the maps white
     if (QFile::exists(dir.filePath(targetFile))) {
       if (!QFile::remove(dir.filePath(targetFile))) {
       }
@@ -159,7 +133,9 @@ void WingletTheme::loadMonochromeIcon(QPixmap* pixmap, const QString& fileSrc, Q
 }
 
 void initializeThemes() {
-  if (activeTheme) delete activeTheme;
+  if (activeTheme) {
+    delete activeTheme;
+  }
   activeTheme = new WingletTheme();
 }
 

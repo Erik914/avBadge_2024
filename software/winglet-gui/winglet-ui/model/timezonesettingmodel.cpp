@@ -51,10 +51,11 @@ class TimeZoneOptionDir : public TimeZoneOptionItem {
 
   int count() const { return children.count(); }
   TimeZoneOptionItem* getChild(int idx) const {
-    if (idx < 0 || idx >= children.count())
+    if (idx < 0 || idx >= children.count()) {
       return NULL;
-    else
+    } else {
       return children.at(idx);
+    }
   }
 
   int getChildIdxByName(const QByteArray& name) {
@@ -75,7 +76,9 @@ TimeZoneSettingModel::TimeZoneSettingModel(QObject* parent) : QAbstractItemModel
   QByteArray systemTzId = QTimeZone::systemTimeZoneId();
 
   for (auto& tzId : QTimeZone::availableTimeZoneIds()) {
-    if (!QFile::exists(TimeZoneSettingModel::tzIdToPath(tzId))) continue;
+    if (!QFile::exists(TimeZoneSettingModel::tzIdToPath(tzId))) {
+      continue;
+    }
 
     bool isActive = (tzId == systemTzId);
     auto tzPath = tzId.split('/');
@@ -90,11 +93,15 @@ TimeZoneSettingModel::TimeZoneSettingModel(QObject* parent) : QAbstractItemModel
         } else {
           dir = dynamic_cast<TimeZoneOptionDir*>(ptr);
         }
-        if (isActive) dir->isActive = true;
+        if (isActive) {
+          dir->isActive = true;
+        }
       } else {
         // Reached the end of the path, make a new leaf node for this item
         auto leaf = dir->createChildLeaf(tzPath.at(i), tzId);
-        if (isActive) leaf->isActive = isActive;
+        if (isActive) {
+          leaf->isActive = isActive;
+        }
       }
     }
   }
@@ -124,10 +131,11 @@ QModelIndex TimeZoneSettingModel::getIndexForPropVal(const QByteArray& tzId) con
       TimeZoneOptionItem* ptr = dir->getChild(idx);
 
       // Couldn't find the item, return invalid index
-      if (!ptr)
+      if (!ptr) {
         return {};
-      else
+      } else {
         return createIndex(idx, 0, ptr);
+      }
     }
   }
   return {};
@@ -150,17 +158,19 @@ QVariant TimeZoneSettingModel::data(const QModelIndex& index, int role) const {
   if (role == Qt::DisplayRole) {
     return QString(entry->name);
   } else if (role == Qt::ForegroundRole) {
-    if (entry->isActive)
+    if (entry->isActive) {
       return QPalette::Link;
-    else
+    } else {
       return {};
+    }
   } else if (role == Qt::UserRole) {
     // User role has the path to the timezone entry if it is valid
     TimeZoneOptionValue* value = dynamic_cast<TimeZoneOptionValue*>(entry);
-    if (value)
+    if (value) {
       return value->tzId;
-    else
+    } else {
       return {};
+    }
   } else {
     return {};
   }
@@ -168,38 +178,52 @@ QVariant TimeZoneSettingModel::data(const QModelIndex& index, int role) const {
 
 QModelIndex TimeZoneSettingModel::index(int row, int column, const QModelIndex& parent) const {
   // Only column 0 allowed
-  if (column != 0) return {};
+  if (column != 0) {
+    return {};
+  }
 
   TimeZoneOptionDir* parentDir;
   if (parent.isValid()) {
     TimeZoneOptionItem* ptr = (TimeZoneOptionItem*)parent.internalPointer();
     parentDir = dynamic_cast<TimeZoneOptionDir*>(ptr);
     // Can't create child index of a leaf node
-    if (!parentDir) return {};
+    if (!parentDir) {
+      return {};
+    }
   } else {
     parentDir = rootOption;
   }
 
-  if (row < 0 || row >= parentDir->count()) return {};
+  if (row < 0 || row >= parentDir->count()) {
+    return {};
+  }
 
   return createIndex(row, column, parentDir->getChild(row));
 }
 
 QModelIndex TimeZoneSettingModel::parent(const QModelIndex& index) const {
-  if (!index.isValid()) return {};
+  if (!index.isValid()) {
+    return {};
+  }
 
   TimeZoneOptionItem* entry = (TimeZoneOptionItem*)index.internalPointer();
   TimeZoneOptionDir* parent = entry->parent;
   // No parent, then it's the rootOption (shouldn't be possible, but better to be safe than dereference a null ptr)
-  if (!parent) return {};
+  if (!parent) {
+    return {};
+  }
 
   // Need to find the index of the parent in the parent
   TimeZoneOptionDir* grandparent = parent->parent;
-  if (!grandparent) return {};  // If no grandparent then the parent is the rootOption (so it'll have a null model index)
+  if (!grandparent) {
+    return {};  // If no grandparent then the parent is the rootOption (so it'll have a null model index)
+  }
 
   // Quickest way is to look up index by name so we don't have to do a search
   int idx = grandparent->getChildIdxByName(parent->name);
-  if (idx < 0) return {};
+  if (idx < 0) {
+    return {};
+  }
 
   // Create the parent index
   return createIndex(idx, 0, parent);
@@ -211,7 +235,9 @@ int TimeZoneSettingModel::rowCount(const QModelIndex& parent) const {
     TimeZoneOptionItem* ptr = (TimeZoneOptionItem*)parent.internalPointer();
     parentDir = dynamic_cast<TimeZoneOptionDir*>(ptr);
     // parent is a leaf node, no children available
-    if (!parentDir) return 0;
+    if (!parentDir) {
+      return 0;
+    }
   } else {
     parentDir = rootOption;
   }

@@ -48,7 +48,9 @@ void RootPasswordSetting::setValue(const QString& val) {
     qWarning("Change password returned non-zero code: %d", ret);
   }
 
-  if (needs_remount) mount_ro();
+  if (needs_remount) {
+    mount_ro();
+  }
 }
 
 bool RootPasswordSetting::clearRootPassword() {
@@ -68,7 +70,9 @@ bool RootPasswordSetting::clearRootPassword() {
     result = false;
   }
 
-  if (needs_remount) mount_ro();
+  if (needs_remount) {
+    mount_ro();
+  }
 
   return result;
 }

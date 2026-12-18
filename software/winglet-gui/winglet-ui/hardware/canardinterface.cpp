@@ -23,7 +23,9 @@ CanardInterface::CanardInterface(SAOMonitor* parent) : QObject{parent}, m_mon(pa
 CanardInterface::~CanardInterface() {}
 
 void CanardInterface::commt_setConnected(bool connected) {
-  if (connected == m_connected) return;
+  if (connected == m_connected) {
+    return;
+  }
 
   if (connected) {
     // Try 3 times to read out settings
@@ -36,7 +38,9 @@ void CanardInterface::commt_setConnected(bool connected) {
         break;
       }
     }
-    if (!okay) return;
+    if (!okay) {
+      return;
+    }
   }
 
   m_connected = connected;
@@ -104,7 +108,9 @@ bool CanardInterface::setFreq(CanardInterface::CanardFreq values) {
 
 void CanardInterface::setRadioState(const RadioState& newState) {
   uint8_t mode = 0;
-  if (newState.presetMode) mode |= CANARD_RADIO_STATE_PRESET_MODE_MASK;
+  if (newState.presetMode) {
+    mode |= CANARD_RADIO_STATE_PRESET_MODE_MASK;
+  }
   mode |= (((uint8_t)newState.mode) & CANARD_RADIO_MODE_MASK) << CANARD_RADIO_MODE_SHIFT;
 
   uint32_t freq_preset = newState.tuning.freq;
@@ -151,7 +157,9 @@ bool CanardInterface::saveSettingsToDevice(const uint8_t* newSettings) {
 // ========================================
 
 void CanardInterface::commt_ping() {
-  if (!m_connected) return;
+  if (!m_connected) {
+    return;
+  }
 
   for (int i = 0; i < 5; i++) {
     uint16_t magic = 0;
@@ -222,7 +230,9 @@ bool CanardInterface::commt_readoutSettings(bool ignoreNoConnected) {
   static_assert(sizeof(m_cachedSettings) == CANARD_SETTINGS_LEN, "Length mismatch");
   for (int i = 0; i < CANARD_SETTINGS_LEN; i += copy_len) {
     uint8_t expected = copy_len;
-    if (expected > (CANARD_SETTINGS_LEN - i)) expected = (CANARD_SETTINGS_LEN - i);
+    if (expected > (CANARD_SETTINGS_LEN - i)) {
+      expected = (CANARD_SETTINGS_LEN - i);
+    }
 
     if (!m_mon->commt_readBlockKnownLen(address, CANARD_CMD_READ_CONFIG, expected, m_cachedSettings + i)) {
       qWarning("CanardInterface::commt_readoutSettings: Failed to read settings block at %d", i);
@@ -273,7 +283,9 @@ bool CanardInterface::commt_writeSettings(QByteArray settings) {
   static_assert(sizeof(m_cachedSettings) == CANARD_SETTINGS_LEN, "Length mismatch");
   for (int i = 0; i < CANARD_SETTINGS_LEN; i += copy_len) {
     uint8_t xfer_len = copy_len;
-    if (xfer_len > (CANARD_SETTINGS_LEN - i)) xfer_len = (CANARD_SETTINGS_LEN - i);
+    if (xfer_len > (CANARD_SETTINGS_LEN - i)) {
+      xfer_len = (CANARD_SETTINGS_LEN - i);
+    }
 
     if (!m_mon->commt_writeBlock(address, CANARD_CMD_WRITE_CONFIG, xfer_len, newSettingsPtr + i)) {
       qWarning("CanardInterface::commt_writeSettings: Failed to write settings block at %d", i);

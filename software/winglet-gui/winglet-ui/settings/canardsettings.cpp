@@ -10,7 +10,9 @@ namespace WingletUI {
 // ========================================
 
 bool FrequencyValidator::convertTextToFreq(const QString& input, uint32_t& freqOut) const {
-  if (input.isEmpty()) return false;
+  if (input.isEmpty()) {
+    return false;
+  }
 
   // Make sure decScale won't overflow
   Q_ASSERT(m_freqDec < 10);
@@ -26,9 +28,13 @@ bool FrequencyValidator::convertTextToFreq(const QString& input, uint32_t& freqO
   for (i = 0; i < input.length(); i++) {
     char c = input[i].toLatin1();
     // Decimal point, break early
-    if (c == '.') break;
+    if (c == '.') {
+      break;
+    }
     // Invalid character
-    if (c < '0' || c > '9') return false;
+    if (c < '0' || c > '9') {
+      return false;
+    }
 
     // Bounds check before adding on
     if (freqInt > UINT32_MAX / 10) {
@@ -52,14 +58,18 @@ bool FrequencyValidator::convertTextToFreq(const QString& input, uint32_t& freqO
     // We've got a fractional part, process it
     i++;
     // Check for trailing decimal point (illegal)
-    if (i >= input.length()) return false;
+    if (i >= input.length()) {
+      return false;
+    }
 
     // Process remaining part of string
     uint32_t remainingScale = decScale / 10;
     for (; i < input.length(); i++) {
       char c = input[i].toLatin1();
       // Invalid character
-      if (c < '0' || c > '9') return false;
+      if (c < '0' || c > '9') {
+        return false;
+      }
 
       // Only allow 0s after precision
       if (remainingScale == 0 && c != '0') {
@@ -88,7 +98,9 @@ QString FrequencyValidator::convertFreqToTextStatic(uint32_t freq, uint32_t freq
     decRem--;
     if (decRem == 0) {
       data[--i] = '.';
-      if (!freq) data[--i] = '0';
+      if (!freq) {
+        data[--i] = '0';
+      }
     }
   }
 
@@ -107,10 +119,14 @@ QString FrequencyValidator::convertFreqToTextStatic(uint32_t freq, uint32_t freq
 FrequencyValidator::State FrequencyValidator::validate(QString& input, int& pos) const {
   (void)pos;
 
-  if (input.isEmpty()) return Invalid;
+  if (input.isEmpty()) {
+    return Invalid;
+  }
 
   uint32_t val;
-  if (!convertTextToFreq(input, val)) return Invalid;
+  if (!convertTextToFreq(input, val)) {
+    return Invalid;
+  }
 
   if (val >= m_minFreq && val <= m_maxFreq) {
     return Acceptable;
@@ -151,7 +167,9 @@ CanardSettingsFreqEntry::CanardSettingsFreqEntry(QObject* propOwner, const char*
 }
 
 QString CanardSettingsFreqEntry::value() const {
-  if (!prop.isValid()) return "0.0";
+  if (!prop.isValid()) {
+    return "0.0";
+  }
 
   QVariant val = prop.read(propOwner);
   return m_validator->convertFreqToText(val.toUInt());
@@ -160,7 +178,9 @@ QString CanardSettingsFreqEntry::value() const {
 QString CanardSettingsFreqEntry::displayValue() const { return value() + " MHz"; }
 
 void CanardSettingsFreqEntry::setValue(const QString& val) {
-  if (!prop.isValid()) return;
+  if (!prop.isValid()) {
+    return;
+  }
 
   uint32_t freqOut;
   if (!m_validator->convertTextToFreq(val, freqOut)) {
@@ -235,14 +255,18 @@ CanardSettingsPresetNameEntry::CanardSettingsPresetNameEntry(QObject* propOwner,
 }
 
 QString CanardSettingsPresetNameEntry::value() const {
-  if (!prop.isValid()) return "0.0";
+  if (!prop.isValid()) {
+    return "0.0";
+  }
 
   QVariant val = prop.read(propOwner);
   return val.toString();
 }
 
 void CanardSettingsPresetNameEntry::setValue(const QString& val) {
-  if (!prop.isValid()) return;
+  if (!prop.isValid()) {
+    return;
+  }
 
   prop.write(propOwner, val);
 }
@@ -343,7 +367,9 @@ QString CanardSettings::getFromFixedStr(uint index, uint fixedLen) const {
   char data[fixedLen + 1];
   uint i;
   for (i = 0; i < fixedLen; i++) {
-    if (!m_settingsArr[index + i]) break;
+    if (!m_settingsArr[index + i]) {
+      break;
+    }
     data[i] = m_settingsArr[index + i];
   }
   data[i] = 0;
@@ -448,7 +474,9 @@ bool CanardSettings::loadSettings() {
 }
 
 bool CanardSettings::saveSettings() {
-  if (!m_settingsValid) return false;
+  if (!m_settingsValid) {
+    return false;
+  }
 
   uint16_t calc_checksum = qChecksum((char*)(m_settingsArr + CRC_CALC_START_OFFSET), SETTINGS_ARR_SIZE - CRC_CALC_START_OFFSET, Qt::ChecksumIso3309);
   m_settingsArr[CRC16_LSB_OFFSET] = calc_checksum & 0xFF;

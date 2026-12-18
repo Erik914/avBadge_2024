@@ -56,7 +56,7 @@ USB connections to MacOS sometimes have problems because of the BMS
 - there is an option to allow wireless SSH access with no password - don't be an idiot
 
 ### Connecting a keyboard
-- Connecting a sometimes has issues. Unfortunately that's a bug with the allwinner otg Linux kernel driver... on boot up there's like a 60% chance the OTG controller fails to enable host mode and you'll need to reboot it to try again- one of those things that should be fixed eventually, but with allwinner not actually documenting their OTG peripheral it makes it a bit tricky to debug...
+- Connecting a keyboard sometimes has issues. Unfortunately that's a bug with the allwinner otg Linux kernel driver... on boot up there's like a 60% chance the OTG controller fails to enable host mode and you'll need to reboot it to try again- one of those things that should be fixed eventually, but with allwinner not actually documenting their OTG peripheral it makes it a bit tricky to debug...
 
 &nbsp;
 &nbsp;

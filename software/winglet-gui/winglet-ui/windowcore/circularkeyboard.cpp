@@ -62,10 +62,11 @@ CircularKeyboard::CircularKeyboard(QList<QString> keyboardChars, QWidget* parent
   instructionsBox->setFont(QFont(activeTheme->standardFont, 10));
   instructionsBox->setForegroundRole(QPalette::HighlightedText);
   instructionsBox->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-  if (keyboardChars.size() == 1)
+  if (keyboardChars.size() == 1) {
     instructionsBox->setText(singleKbdInstructions);
-  else
+  } else {
     instructionsBox->setText(multiKbdInstructions);
+  }
   instructionsBox->ensurePolished();
   instructionsBox->adjustSize();
   moveCenter(instructionsBox, 240, 340);
@@ -169,7 +170,9 @@ void CircularKeyboard::keyPressEvent(QKeyEvent* event) {
 }
 
 void CircularKeyboard::onSetKeyboardPrev() {
-  if (keyboardChars.size() == 1) return;
+  if (keyboardChars.size() == 1) {
+    return;
+  }
 
   if (selectedKbdIdx == 0) {
     selectedKbdIdx = keyboardChars.size() - 1;
@@ -182,7 +185,9 @@ void CircularKeyboard::onSetKeyboardPrev() {
 }
 
 void CircularKeyboard::onSetKeyboardNext() {
-  if (keyboardChars.size() == 1) return;
+  if (keyboardChars.size() == 1) {
+    return;
+  }
 
   if (selectedKbdIdx == keyboardChars.size() - 1) {
     selectedKbdIdx = 0;
@@ -217,7 +222,9 @@ void CircularKeyboard::onEntrySelectionNext() {
 }
 
 void CircularKeyboard::onEntrySelectionConfirm() {
-  if (m_maxLength >= 0 && userInputString.length() >= m_maxLength) return;
+  if (m_maxLength >= 0 && userInputString.length() >= m_maxLength) {
+    return;
+  }
 
   userInputString += keyboardChars.at(selectedKbdIdx).at(selectedEntryIdx);
   if (m_passwordMaskEnable) {
@@ -262,7 +269,7 @@ void CircularKeyboard::redrawKeyboard(double targetAngle) {
   }
   character_widgets.clear();
 
-  // ComputredrawKeyboarde Layout
+  // Compute redrawKeyboard Layout
   QString selectedKbdChars = keyboardChars.at(selectedKbdIdx);
   int vec_size = selectedKbdChars.size();
   keysAngleIncrement = 2 * M_PI / vec_size;
@@ -326,7 +333,9 @@ void CircularKeyboard::refreshTextBox() {
     QString maskedInput(userInputString.size(), passwordChar);
     if (maskedInput.length() > 0) {
       int lastIdx = maskedInput.length() - 1;
-      if (passwordShowLastChar) maskedInput[lastIdx] = userInputString.at(lastIdx);
+      if (passwordShowLastChar) {
+        maskedInput[lastIdx] = userInputString.at(lastIdx);
+      }
     }
     textBox->setText(m_prompt + maskedInput);
   } else {

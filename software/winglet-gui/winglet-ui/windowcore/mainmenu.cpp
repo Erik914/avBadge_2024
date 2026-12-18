@@ -60,6 +60,11 @@ const WingletUI::AppMenuItem demoMenuList[] = {
         .type = APP_GAMEBOY,
     },
     {
+        .title = "Compass",
+        .submenu = NULL,
+        .type = APP_COMPASS,
+    },
+    {
         .title = "OScope",
         .submenu = NULL,
         .type = APP_OSCOPE,
@@ -215,8 +220,7 @@ void MainMenu::showEvent(QShowEvent* event) {
 
 void MainMenu::menuBeginningHide(unsigned int duration) {
   // Signal so we can animate the status bar with the rest of the menu
-  int newWindow = menuWidget->currentData().toInt();
-  if (newWindow == APP_SETTINGS) {
+  if (menuWidget->currentData().toInt() == APP_SETTINGS) {
     // The settings window has a status bar as well, so don't fade out status bar
     return;
   }
@@ -230,9 +234,7 @@ void MainMenu::menuBeginningHide(unsigned int duration) {
 
 void MainMenu::menuBeginningShow(unsigned int duration) {
   // Signal so we can animate the status bar with the rest of the menu
-
-  int newWindow = menuWidget->currentData().toInt();
-  if (newWindow == APP_SETTINGS) {
+  if (menuWidget->currentData().toInt() == APP_SETTINGS) {
     // The settings window has a status bar as well, so don't fade in the status bar
     return;
   }
@@ -264,7 +266,7 @@ void MainMenu::canardConnectionChanged(bool connected) {
 }
 
 void MainMenu::menuItemSelected(QModelIndex index) {
-  // Unless overidden in switch case, if we leave here, we will be returning back from a normal menu
+  // Unless overridden in switch case, if we leave here, we will be returning back from a normal menu
   actionState = ACTION_STATE_RETURN;
 
   auto userRole = menuWidget->model()->data(index, Qt::UserRole);

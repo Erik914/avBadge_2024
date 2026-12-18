@@ -38,13 +38,17 @@ void AppSettingsBoolPropEntry::settingUpdated(bool newVal) {
 }
 
 void AppSettingsBoolPropEntry::setValue(bool val) {
-  if (!prop.isValid()) return;
+  if (!prop.isValid()) {
+    return;
+  }
 
   prop.write(propOwner, val);
 }
 
 int AppSettingsBoolPropEntry::value() const {
-  if (!prop.isValid()) return false;
+  if (!prop.isValid()) {
+    return false;
+  }
 
   QVariant val = prop.read(propOwner);
   return val.toBool();
@@ -104,10 +108,14 @@ QModelIndex AppSettingsEnumPropEntry::curIndexInternal() const {
 }
 
 void AppSettingsEnumPropEntry::setValue(QModelIndex idx) {
-  if (!idx.isValid()) return;
+  if (!idx.isValid()) {
+    return;
+  }
 
   auto variantVal = model->data(idx, Qt::UserRole);
-  if (!variantVal.isValid()) return;
+  if (!variantVal.isValid()) {
+    return;
+  }
 
   bool convOk = false;
   int val = variantVal.toInt(&convOk);
@@ -165,18 +173,24 @@ AppSettingsDoublePropEntry::AppSettingsDoublePropEntry(QObject* propOwner, const
 // If both minValue and maxValue are 0, it disables the input validator
 
 QString AppSettingsDoublePropEntry::value() const {
-  if (!prop.isValid()) return "0";
+  if (!prop.isValid()) {
+    return "0";
+  }
 
   QVariant val = prop.read(propOwner);
   return QString::number(val.toDouble());
 }
 
 void AppSettingsDoublePropEntry::setValue(const QString& val) {
-  if (!prop.isValid()) return;
+  if (!prop.isValid()) {
+    return;
+  }
 
   bool convOkay;
   double valDouble = val.toDouble(&convOkay);
-  if (!convOkay) return;
+  if (!convOkay) {
+    return;
+  }
 
   prop.write(propOwner, valDouble);
 }
@@ -197,10 +211,11 @@ QValidator* AppSettingsDoublePropEntry::validator() const { return m_validator; 
 bool AppSettingsDoublePropEntry::allowEmptyInput() const { return false; }
 
 QString AppSettingsDoublePropEntry::validatorFailedMsg() const {
-  if (minValue != 0 || maxValue != 0)
+  if (minValue != 0 || maxValue != 0) {
     return QString("Must be Decimal Number between %1 and %2").arg(minValue).arg(maxValue);
-  else
+  } else {
     return "Must be Decimal Number";
+  }
 }
 
 }  // namespace WingletUI

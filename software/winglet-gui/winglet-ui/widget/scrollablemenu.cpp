@@ -70,7 +70,9 @@ ScrollableMenu::~ScrollableMenu() {
   for (size_t i = 0; i < menuItemsAllocCount; i++) {
     delete menuItems[i];
   }
-  if (menuItems) delete[] menuItems;
+  if (menuItems) {
+    delete[] menuItems;
+  }
 
   delete title;
   delete selectionPtr;
@@ -86,15 +88,17 @@ ScrollableMenu::~ScrollableMenu() {
 
 void ScrollableMenu::wheelEvent(QWheelEvent* ev) {
   if (ev->angleDelta().y() < 0) {
-    if (WingletGUI::inst->settings.invertedScrollDirection())
+    if (WingletGUI::inst->settings.invertedScrollDirection()) {
       moveUp();
-    else
+    } else {
       moveDown();
+    }
   } else {
-    if (WingletGUI::inst->settings.invertedScrollDirection())
+    if (WingletGUI::inst->settings.invertedScrollDirection()) {
       moveDown();
-    else
+    } else {
       moveUp();
+    }
   }
   ev->accept();
 }
@@ -204,7 +208,9 @@ void ScrollableMenu::moveUp() {
 
   for (int i = 0; i < m_numVisibleItems + 1; i++) {
     // Don't animate blank labels
-    if (menuItems[i]->blank()) continue;
+    if (menuItems[i]->blank()) {
+      continue;
+    }
 
     bool needsToHideSecondLine = (i == m_numVisibleItems / 2) && menuItems[i]->hasSecondLine();
     bool needsToShowSecondLine = (i == m_numVisibleItems / 2 + 1) && menuItems[i]->hasSecondLine();
@@ -234,7 +240,7 @@ void ScrollableMenu::moveUp() {
       animationGroup->addAnimation(anim);
     }
 
-    // Fade in/out the second line if visiblle
+    // Fade in/out the second line if visible
     if (needsToHideSecondLine) {
       QPropertyAnimation* anim = new QPropertyAnimation(menuItems[i], "secondLineOpacity");
       anim->setDuration(activeTheme->animationDuration);
@@ -321,7 +327,9 @@ void ScrollableMenu::moveDown() {
   // Prepare the animation routine
   for (int i = 0; i < m_numVisibleItems + 1; i++) {
     // Don't animate blank labels
-    if (menuItems[i]->blank()) continue;
+    if (menuItems[i]->blank()) {
+      continue;
+    }
 
     // Special handling since last label is moved to the start
     int menuIdx = i;
@@ -358,7 +366,7 @@ void ScrollableMenu::moveDown() {
       animationGroup->addAnimation(anim);
     }
 
-    // Fade in/out the second line if visiblle
+    // Fade in/out the second line if visible
     if (needsToHideSecondLine) {
       QPropertyAnimation* anim = new QPropertyAnimation(menuItems[i], "secondLineOpacity");
       anim->setDuration(activeTheme->animationDuration);
@@ -477,7 +485,9 @@ void ScrollableMenu::goBack() {
   if (m_root == m_requestedRoot || !m_root.isValid()) {
     // Requested exit, but at top level
     // If exit from menu not allowed, ignore the request
-    if (!canExitFromMenu()) return;
+    if (!canExitFromMenu()) {
+      return;
+    }
   }
 
   // If animations disabled, just perform action now
@@ -520,17 +530,20 @@ void ScrollableMenu::beginEntriesHide(bool grow) {
   // Animate all the labels
   for (int i = 0; i < m_numVisibleItems; i++) {
     // Don't animate blank labels
-    if (menuItems[i]->blank()) continue;
+    if (menuItems[i]->blank()) {
+      continue;
+    }
 
     // Create movement animation
     QPropertyAnimation* anim = new QPropertyAnimation(menuItems[i], "pos");
     anim->setStartValue(menuItems[i]->pos());
     anim->setDuration(activeTheme->animationDuration);
-    // Allow overidding shrink direction from property (but only on final item
-    if (grow && (!shrinkOnSelect() || m_model->rowCount(m_currentIndex)))
+    // Allow overriding shrink direction from property (but only on final item
+    if (grow && (!shrinkOnSelect() || m_model->rowCount(m_currentIndex))) {
       anim->setEndValue(getIndexLocation(menuItems[i], i, i == m_numVisibleItems / 2, -1, 1.75));
-    else
+    } else {
       anim->setEndValue(getIndexLocation(menuItems[i], i, i == m_numVisibleItems / 2, -1, 0.2));
+    }
     animationGroup->addAnimation(anim);
   }
 
@@ -543,10 +556,11 @@ void ScrollableMenu::beginEntriesHide(bool grow) {
   anim = new QPropertyAnimation(selectionPtr, "pos");
   anim->setStartValue(selectionPtr->pos());
   anim->setDuration(activeTheme->animationDuration);
-  if (grow && (!shrinkOnSelect() || m_model->rowCount(m_currentIndex)))
+  if (grow && (!shrinkOnSelect() || m_model->rowCount(m_currentIndex))) {
     anim->setEndValue(QPoint(selectionPtr->x() - ((1.75 - 0.9) * (width() / 2)), selectionPtr->y()));
-  else
+  } else {
     anim->setEndValue(QPoint(selectionPtr->x() + ((0.9 - 0.2) * (width() / 2)), selectionPtr->y()));
+  }
   animationGroup->addAnimation(anim);
 
   animationState = (grow ? ANIMATE_OUT_GROW : ANIMATE_OUT_SHRINK);
@@ -572,14 +586,17 @@ void ScrollableMenu::showAnimation(bool isFromAnotherWindow, bool grow) {
 
   for (int i = 0; i < m_numVisibleItems; i++) {
     // Don't animate blank labels
-    if (menuItems[i]->blank()) continue;
+    if (menuItems[i]->blank()) {
+      continue;
+    }
 
     // Create movement animation
     QPropertyAnimation* anim = new QPropertyAnimation(menuItems[i], "pos");
-    if (grow)
+    if (grow) {
       anim->setStartValue(getIndexLocation(menuItems[i], i, i == m_numVisibleItems / 2, -1, 1.75));
-    else
+    } else {
       anim->setStartValue(getIndexLocation(menuItems[i], i, i == m_numVisibleItems / 2, -1, 0.2));
+    }
     anim->setDuration(activeTheme->animationDuration);
     anim->setEndValue(getIndexLocation(menuItems[i], i, i == m_numVisibleItems / 2));
     animationGroup->addAnimation(anim);
@@ -592,10 +609,11 @@ void ScrollableMenu::showAnimation(bool isFromAnotherWindow, bool grow) {
   animationGroup->addAnimation(anim);
 
   anim = new QPropertyAnimation(selectionPtr, "pos");
-  if (grow)
+  if (grow) {
     anim->setStartValue(QPoint(selectionPtrXPos - ((1.75 - 0.9) * (width() / 2)) - selectionPtr->width() / 2, height() / 2 - selectionPtr->height() / 2 - 3));
-  else
+  } else {
     anim->setStartValue(QPoint(selectionPtrXPos + ((0.9 - 0.2) * (width() / 2)) - selectionPtr->width() / 2, height() / 2 - selectionPtr->height() / 2 - 3));
+  }
   anim->setDuration(activeTheme->animationDuration);
   anim->setEndValue(QPoint(selectionPtrXPos - selectionPtr->width() / 2, height() / 2 - selectionPtr->height() / 2 - 3));
   animationGroup->addAnimation(anim);
@@ -619,7 +637,9 @@ void ScrollableMenu::setModel(QAbstractItemModel* model) {
     return;
   }
 
-  if (model == m_model) return;
+  if (model == m_model) {
+    return;
+  }
 
   if (m_model) {
     // Unsubscribe from all events
@@ -787,12 +807,8 @@ void ScrollableMenu::regenerateLabels() {
     menuItems[i]->setMaxContentsWidth(maxEntryWidth);
     menuItems[i]->setFontSize(getFontPointFromIdx(i));
 
-    if (i == m_numVisibleItems) {
-      // Last item is reserved for flying on/off during animations, hide by default
-      menuItems[i]->setVisible(false);
-    } else {
-      menuItems[i]->setVisible(true);
-    }
+    // Last item is reserved for flying on/off during animations, hide by default
+    menuItems[i]->setVisible(i != m_numVisibleItems);
   }
 
   // Now that we've generated the labels, populate text

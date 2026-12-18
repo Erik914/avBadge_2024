@@ -42,10 +42,11 @@ QVariant AppSettingsEnumSelectionModel::data(const QModelIndex& index, int role)
   } else if (role == Qt::UserRole) {
     return valueLookup.at(index.row()).first;
   } else if (role == Qt::ForegroundRole) {
-    if (index.row() == selectedValueIdx)
+    if (index.row() == selectedValueIdx) {
       return QPalette::Link;
-    else
+    } else {
       return {};
+    }
   } else {
     return {};
   }
@@ -53,15 +54,20 @@ QVariant AppSettingsEnumSelectionModel::data(const QModelIndex& index, int role)
 
 void AppSettingsEnumSelectionModel::setSelectedValue(QModelIndex idx) {
   // Don't refresh if there isn't a change
-  if (idx.isValid() && idx.row() == selectedValueIdx) return;
-  if (!idx.isValid() && selectedValueIdx == -1) return;
+  if (idx.isValid() && idx.row() == selectedValueIdx) {
+    return;
+  }
+  if (!idx.isValid() && selectedValueIdx == -1) {
+    return;
+  }
 
   // Update the index
   int oldIndex = selectedValueIdx;
-  if (idx.isValid())
+  if (idx.isValid()) {
     selectedValueIdx = idx.row();
-  else
+  } else {
     selectedValueIdx = -1;
+  }
 
   // Report the changed rows
   QModelIndex topLeft;

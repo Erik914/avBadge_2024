@@ -70,7 +70,9 @@ void WifiScanModel::scanResultsChanged() {
     }
 
     for (auto oldIdx : oldPersistentIndices) {
-      if (!oldIdx.isValid()) continue;
+      if (!oldIdx.isValid()) {
+        continue;
+      }
 
       QModelIndex newIdx;
       // Make sure the index points to a valid item before trying to decode it
@@ -85,9 +87,11 @@ void WifiScanModel::scanResultsChanged() {
       changePersistentIndex(oldIdx, newIdx);
     }
   } else if (oldPersistentIndices.size() > 0) {
-    // For only a small nubmer of persistent indices, search one by one without caching into map
+    // For only a small number of persistent indices, search one by one without caching into map
     for (auto oldIdx : oldPersistentIndices) {
-      if (!oldIdx.isValid()) continue;
+      if (!oldIdx.isValid()) {
+        continue;
+      }
 
       QModelIndex newIdx;
       // Make sure the index points to a valid item before trying to decode it
@@ -125,15 +129,18 @@ QVariant WifiScanModel::data(const QModelIndex& index, int role) const {
 
   // If no scan results right now, report scanning
   if (m_scanResults.empty()) {
-    if (role == Qt::DisplayRole)
+    if (role == Qt::DisplayRole) {
       return "Scanning...";
-    else
+    } else {
       return {};
+    }
   }
 
   // We have scan results, return the field
   int idx = index.row();
-  if (idx >= m_scanResults.count() || idx < 0) return {};
+  if (idx >= m_scanResults.count() || idx < 0) {
+    return {};
+  }
 
   const WifiScanResult& result = m_scanResults.at(idx);
 
@@ -141,27 +148,29 @@ QVariant WifiScanModel::data(const QModelIndex& index, int role) const {
     return result.ssid;
   } else if (role == Qt::DecorationRole) {
     if (result.encrypted) {
-      if (result.signalStrength >= 80)
+      if (result.signalStrength >= 80) {
         return wifi_psk_4bar;
-      else if (result.signalStrength >= 60)
+      } else if (result.signalStrength >= 60) {
         return wifi_psk_3bar;
-      else if (result.signalStrength >= 40)
+      } else if (result.signalStrength >= 40) {
         return wifi_psk_2bar;
-      else if (result.signalStrength >= 20)
+      } else if (result.signalStrength >= 20) {
         return wifi_psk_1bar;
-      else
+      } else {
         return wifi_psk_0bar;
+      }
     } else {
-      if (result.signalStrength >= 80)
+      if (result.signalStrength >= 80) {
         return wifi_open_4bar;
-      else if (result.signalStrength >= 60)
+      } else if (result.signalStrength >= 60) {
         return wifi_open_3bar;
-      else if (result.signalStrength >= 40)
+      } else if (result.signalStrength >= 40) {
         return wifi_open_2bar;
-      else if (result.signalStrength >= 20)
+      } else if (result.signalStrength >= 20) {
         return wifi_open_1bar;
-      else
+      } else {
         return wifi_open_0bar;
+      }
     }
   } else if (role == Qt::UserRole) {
     return QVariant::fromValue(result);
@@ -179,21 +188,28 @@ QVariant WifiScanModel::data(const QModelIndex& index, int role) const {
 
 QModelIndex WifiScanModel::index(int row, int column, const QModelIndex& parent) const {
   // Only column 0 allowed
-  if (column != 0) return {};
+  if (column != 0) {
+    return {};
+  }
 
   // Can't access children elements
-  if (parent.isValid()) return {};
+  if (parent.isValid()) {
+    return {};
+  }
 
   if (m_scanResults.empty()) {
     // No Scan Results
-    if (row == 0)
+    if (row == 0) {
       return createIndex(0, 0);  // Return index for first element to show a Scanning... text
-    else
+    } else {
       return {};
+    }
   } else {
     // Normal Behavior (We have scan results)
     // Ensure index is in bounds
-    if (row < 0 || row >= m_scanResults.count()) return {};
+    if (row < 0 || row >= m_scanResults.count()) {
+      return {};
+    }
 
     return createIndex(row, 0);
   }
@@ -207,10 +223,11 @@ QModelIndex WifiScanModel::parent(const QModelIndex& index) const {
 
 Qt::ItemFlags WifiScanModel::flags(const QModelIndex& index) const {
   (void)index;
-  if (m_scanResults.empty())
+  if (m_scanResults.empty()) {
     return Qt::NoItemFlags;  // If empty disable selecting the Scanning item
-  else
+  } else {
     return Qt::ItemIsEnabled | Qt::ItemIsSelectable;
+  }
 }
 
 int WifiScanModel::rowCount(const QModelIndex& parent) const {
@@ -218,10 +235,11 @@ int WifiScanModel::rowCount(const QModelIndex& parent) const {
     return 0;  // Flat List (no children allowed)
   }
 
-  if (m_scanResults.empty())
+  if (m_scanResults.empty()) {
     return 1;  // 1 item for the Scanning... text
-  else
+  } else {
     return m_scanResults.count();
+  }
 }
 
 int WifiScanModel::columnCount(const QModelIndex& parent) const {

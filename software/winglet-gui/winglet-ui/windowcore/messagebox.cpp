@@ -42,10 +42,7 @@ MessageBox::MessageBox(QWidget* parent, Qt::Alignment alignment)
   for (int i = 0; i < MAX_BUTTONS; i++) {
     ElidedLabel* button = new ElidedLabel(this);
     button->resize(200, 30);
-    if (i == 0)
-      button->setText("Okay");
-    else
-      button->setText("Unnamed");
+    button->setText(i == 0 ? "Okay" : "Unnamed");
     button->setForegroundRole(QPalette::HighlightedText);
     button->setAlignment(Qt::AlignCenter);
     button->setFont(QFont(activeTheme->standardFont, 18));
@@ -111,7 +108,9 @@ void MessageBox::setButtons(const QStringList& btnList, int newIdx) {
       qWarning("MessageBox::setButtons: Provided newIdx (%d) larger than number of buttons (%d)", newIdx, numVisibleButtons);
     }
     // else, it's a negative number, and we're told to just keep the old index
-    if (selectedIndex >= numVisibleButtons) selectedIndex = numVisibleButtons - 1;
+    if (selectedIndex >= numVisibleButtons) {
+      selectedIndex = numVisibleButtons - 1;
+    }
   }
 
   rerenderButtonLabels();
@@ -144,12 +143,16 @@ void MessageBox::addOpacityAnimation(QWidget* widget, float start, float end) {
 }
 
 void MessageBox::animateShow() {
-  if (animationState != ANIMATE_HIDDEN) return;
+  if (animationState != ANIMATE_HIDDEN) {
+    return;
+  }
 
   animationGroup->clear();
   addOpacityAnimation(message, 0.0, 1.0);
   addOpacityAnimation(title, 0.0, 1.0);
-  for (int i = 0; i < numVisibleButtons; i++) addOpacityAnimation(buttons[i], 0.0, 1.0);
+  for (int i = 0; i < numVisibleButtons; i++) {
+    addOpacityAnimation(buttons[i], 0.0, 1.0);
+  }
   addOpacityAnimation(selectionPtr, 0.0, 1.0);
 
   animationState = ANIMATE_SHOWING;
@@ -158,14 +161,18 @@ void MessageBox::animateShow() {
 
 void MessageBox::animateHide() {
   if (animationState != ANIMATE_SHOWN) {
-    if (animationState == ANIMATE_HIDDEN) WingletGUI::inst->removeWidgetOnTop(this);
+    if (animationState == ANIMATE_HIDDEN) {
+      WingletGUI::inst->removeWidgetOnTop(this);
+    }
     return;
   }
 
   animationGroup->clear();
   addOpacityAnimation(message, 1.0, 0.0);
   addOpacityAnimation(title, 1.0, 0.0);
-  for (int i = 0; i < numVisibleButtons; i++) addOpacityAnimation(buttons[i], 1.0, 0.0);
+  for (int i = 0; i < numVisibleButtons; i++) {
+    addOpacityAnimation(buttons[i], 1.0, 0.0);
+  }
   addOpacityAnimation(selectionPtr, 1.0, 0.0);
 
   animationState = ANIMATE_HIDING;
@@ -190,10 +197,12 @@ void MessageBox::animateSelection(int startIdx, int endIdx) {
 
 void MessageBox::setSelectedIndex(int btnIdx) {
   if (btnIdx < 0 || btnIdx >= numVisibleButtons) {
-    qWarning("MesageBox::setSelectedIndex: Attempting to set index to invalid value %d", btnIdx);
+    qWarning("MessageBox::setSelectedIndex: Attempting to set index to invalid value %d", btnIdx);
     return;
   }
-  if (selectedIndex == btnIdx) return;
+  if (selectedIndex == btnIdx) {
+    return;
+  }
 
   if (animationState == ANIMATE_SELECTION) {
     qWarning("MessageBox::setSelectedIndex: Setting index while animation in progress. This will result in UI glitches");
@@ -207,9 +216,13 @@ void MessageBox::moveSelectionUp() {
     return;
   }
 
-  if (numVisibleButtons < 2) return;
+  if (numVisibleButtons < 2) {
+    return;
+  }
 
-  if (selectedIndex < 1) return;
+  if (selectedIndex < 1) {
+    return;
+  }
 
   int oldIdx = selectedIndex;
   QFont buttonFont = buttons[selectedIndex]->font();
@@ -225,9 +238,13 @@ void MessageBox::moveSelectionDown() {
     return;
   }
 
-  if (numVisibleButtons < 2) return;
+  if (numVisibleButtons < 2) {
+    return;
+  }
 
-  if (selectedIndex + 1 >= numVisibleButtons) return;
+  if (selectedIndex + 1 >= numVisibleButtons) {
+    return;
+  }
 
   int oldIdx = selectedIndex;
   QFont buttonFont = buttons[selectedIndex]->font();

@@ -23,7 +23,7 @@ class SettingsMenu : public QWidget {
   void menuExitRequested();
   void menuExitConfirmClicked(int btnIdx);
   void selectorIndexSelected(QModelIndex index);
-  void cicularKbdTextEntered(QString val);
+  void circleKbdTextEntered(QString val);
   void colorPaletteChanged();
   void msgboxBtnClicked(int btnIdx);
 

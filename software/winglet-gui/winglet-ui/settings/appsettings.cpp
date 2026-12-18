@@ -46,6 +46,9 @@ AppSettings::AppSettings(QObject* parent) : QObject{parent}, m_settingsEntryRoot
                                                         {120, "2 Minutes"},
                                                         {180, "3 Minutes"},
                                                         {300, "5 Minutes"},
+                                                        {3600, "1 Hour"},
+                                                        {21600, "6 Hour"},
+                                                        {86400, "24 Hour"},
                                                     }));
   uiSettings->addEntry(new AppSettingsBoolPropEntry(this, "timeFormat12hr", "12 Hour Time"));
   uiSettings->addEntry(new AppSettingsBoolPropEntry(this, "sdCardMaps", "SD card Maps"));
@@ -64,8 +67,8 @@ AppSettings::AppSettings(QObject* parent) : QObject{parent}, m_settingsEntryRoot
   systemSettings->addEntry(new AppSettingsEnumPropEntry(this, "ledBrightness", "LED Brightness",
                                                         {
                                                             {0, "Off"},
-                                                            {3, "Low"},
-                                                            {5, "Medium"},
+                                                            {1, "Low"},
+                                                            {3, "Medium"},
                                                             {9, "Full"},
                                                         }));
   systemSettings->addEntry(new AppSettingsBoolPropEntry(this, "battLedEnable", "Batt Level LEDs"));
@@ -154,7 +157,9 @@ void AppSettings::saveSettings() {
 }
 
 void AppSettings::reportGPSReading(GPSReading* reading) {
-  if (!reading->valid) return;
+  if (!reading->valid) {
+    return;
+  }
 
   static bool firstSave = true;
 

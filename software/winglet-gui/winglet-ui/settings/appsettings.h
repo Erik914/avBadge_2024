@@ -53,7 +53,7 @@ class AppSettings : public QObject {
   DEFINE_SETTING(int, ledBrightness, 9, setLedBrightness)
   DEFINE_SETTING(bool, battLedEnable, true, setBattLedEnable)
   DEFINE_SETTING(bool, darkMode, true, setDarkMode)
-  DEFINE_SETTING(bool, timeFormat12hr, false, setTimeFormat12hr)
+  DEFINE_SETTING(bool, timeFormat12hr, true, setTimeFormat12hr)
   DEFINE_SETTING(bool, sdCardMaps, false, setSdCardMaps)
   DEFINE_SETTING(int, usbRole, USB_ROLE_AUTO, setUsbRole)
 

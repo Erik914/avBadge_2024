@@ -52,7 +52,9 @@ QModelIndex AppMenuModel::index(int row, int column, const QModelIndex& parent) 
   }
 
   const AppMenuItem* node = menuRoot;
-  if (parent.isValid()) node = (const AppMenuItem*)parent.internalPointer();
+  if (parent.isValid()) {
+    node = (const AppMenuItem*)parent.internalPointer();
+  }
 
   if (!node->submenu) {
     // Not a submenu, can't get children
@@ -92,7 +94,9 @@ QModelIndex AppMenuModel::parent(const QModelIndex& index) const {
 int AppMenuModel::rowCount(const QModelIndex& parent) const {
   // Get the node for the index
   const AppMenuItem* node = menuRoot;
-  if (parent.isValid()) node = (const AppMenuItem*)parent.internalPointer();
+  if (parent.isValid()) {
+    node = (const AppMenuItem*)parent.internalPointer();
+  }
 
   if (node->submenu) {
     // If submenu defined, its a menu and return number of children

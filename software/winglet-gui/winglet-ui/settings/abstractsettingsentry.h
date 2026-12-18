@@ -21,7 +21,9 @@ class AbstractSettingsEntry : public QObject {
  protected:
   virtual void reportEntryChanged(AbstractSettingsEntry* entry) {
     auto parentEntry = dynamic_cast<AbstractSettingsEntry*>(parent());
-    if (parentEntry != nullptr) parentEntry->reportEntryChanged(entry);
+    if (parentEntry != nullptr) {
+      parentEntry->reportEntryChanged(entry);
+    }
   }
   void reportChanged() { reportEntryChanged(this); }
 
@@ -73,7 +75,9 @@ class AbstractBoolSetting : public AbstractSettingsEntry {
   virtual void setValue(bool val) = 0;
   virtual void toggle() {
     int val = value();
-    if (val >= 0) setValue(!val);
+    if (val >= 0) {
+      setValue(!val);
+    }
   }
 };
 
