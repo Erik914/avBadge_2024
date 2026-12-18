@@ -5,16 +5,15 @@
 
 namespace WingletUI {
 
-class USBRoleControl : public QObject
-{
-    Q_OBJECT
-public:
-    explicit USBRoleControl(QObject *parent = nullptr);
+class USBRoleControl : public QObject {
+  Q_OBJECT
+ public:
+  explicit USBRoleControl(QObject* parent = nullptr);
 
-protected slots:
-    void roleChanged(int new_role);
+ protected slots:
+  void roleChanged(int new_role);
 };
 
-} // namespace WingletUI
+}  // namespace WingletUI
 
-#endif // WINGLETUI_USBROLECONTROL_H
+#endif  // WINGLETUI_USBROLECONTROL_H

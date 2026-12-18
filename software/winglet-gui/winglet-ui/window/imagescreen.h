@@ -1,22 +1,21 @@
 #ifndef IMAGESCREEN_H
 #define IMAGESCREEN_H
 
-#include <QWidget>
 #include <QLabel>
+#include <QWidget>
 
 namespace WingletUI {
 
-class ImageScreen : public QWidget
-{
-    Q_OBJECT
-public:
-    explicit ImageScreen(QWidget *parent = nullptr);
-    ~ImageScreen();
+class ImageScreen : public QWidget {
+  Q_OBJECT
+ public:
+  explicit ImageScreen(QWidget* parent = nullptr);
+  ~ImageScreen();
 
-private:
-    QLabel *label;
+ private:
+  QLabel* label;
 };
 
-} // namespace WingletUI
+}  // namespace WingletUI
 
-#endif // IMAGESCREEN_H
+#endif  // IMAGESCREEN_H

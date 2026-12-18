@@ -7,20 +7,19 @@ namespace WingletUI {
 
 class AppSettings;
 
-class FastChargeSetting : public AbstractBoolSetting
-{
-    Q_OBJECT
-public:
-    explicit FastChargeSetting(AppSettings *parent = nullptr);
+class FastChargeSetting : public AbstractBoolSetting {
+  Q_OBJECT
+ public:
+  explicit FastChargeSetting(AppSettings* parent = nullptr);
 
-    int value() const override;
-    void setValue(bool val) override;
+  int value() const override;
+  void setValue(bool val) override;
 
-private:
-    AppSettings *settings;
-    static bool readRegVal(uint8_t* regOut);
+ private:
+  AppSettings* settings;
+  static bool readRegVal(uint8_t* regOut);
 };
 
-} // namespace WingletUI
+}  // namespace WingletUI
 
-#endif // WINGLETUI_FASTCHARGESETTING_H
+#endif  // WINGLETUI_FASTCHARGESETTING_H

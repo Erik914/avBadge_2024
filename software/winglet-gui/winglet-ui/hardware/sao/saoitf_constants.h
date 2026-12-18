@@ -1,7 +1,6 @@
 #ifndef SAOITF_CONSTANTS_H_
 #define SAOITF_CONSTANTS_H_
 
-
 // ========================================
 // SMBus General Constants
 // ========================================
@@ -11,7 +10,6 @@
 #define SMBUS_ADDR_ARP 0x61
 
 #define GENERAL_CALL_RESET_CMD 0x01
-
 
 // ========================================
 // Address Resolution Protocol Constants
@@ -23,7 +21,6 @@
 #define ARP_CMD_ASSIGN_ADDRESS 0x04
 #define ARP_CMD_MIN_DIRADDR 0x20
 #define ARP_CMD_MAX_DIRADDR 0xFD
-
 
 #define ARP_LEN_UDID 16
 #define ARP_LEN_UDID_AND_ADDR (ARP_LEN_UDID + 1)
@@ -51,7 +48,6 @@
 
 #define ARP_UDID_ITF_SUPPORT_OEM 0x10
 
-
 // ========================================
 // SAOITF Specific Constants
 // ========================================
@@ -72,7 +68,6 @@
 #define SAOITF_CMD_CLASS_BASE 0x20
 #define SAOITF_CMD_VENDOR_BASE 0x80
 
-
 // Magic word = 'SA'
 #define SAOITF_MAGIC_WORD 0x5341
 
@@ -84,6 +79,5 @@
 #define SAOITF_VERSION_COMPAT_MASK 0xFF00
 
 #define SAOITF_VERSION_R0 0x0100
-
 
 #endif

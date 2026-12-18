@@ -1,32 +1,31 @@
 #ifndef COMPASS_H
 #define COMPASS_H
 
-#include <QWidget>
 #include <QLabel>
+#include <QWidget>
 
 namespace WingletUI {
 
-class Compass : public QWidget
-{
-    Q_OBJECT
-public:
-    explicit Compass(QWidget *parent = nullptr);
-    ~Compass();
+class Compass : public QWidget {
+  Q_OBJECT
+ public:
+  explicit Compass(QWidget* parent = nullptr);
+  ~Compass();
 
-protected:
-    void hideEvent(QHideEvent *ev) override;
-    void paintEvent(QPaintEvent *pEvent) override;
-    void wheelEvent(QWheelEvent *ev) override;
-    void keyPressEvent(QKeyEvent *ev) override;
+ protected:
+  void hideEvent(QHideEvent* ev) override;
+  void paintEvent(QPaintEvent* pEvent) override;
+  void wheelEvent(QWheelEvent* ev) override;
+  void keyPressEvent(QKeyEvent* ev) override;
 
-private:
-    void setLed(int idx, bool enable);
+ private:
+  void setLed(int idx, bool enable);
 
-    QLabel *label;
-    bool planePointer = false;
-    double b = 0;
+  QLabel* label;
+  bool planePointer = false;
+  double b = 0;
 };
 
-} // namespace WingletUI
+}  // namespace WingletUI
 
-#endif // COMPASS_H
+#endif  // COMPASS_H

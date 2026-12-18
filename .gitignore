@@ -1,2 +1,5 @@
 cmake*
 .idea
+.DS_Store
+.vscode
+arm-dcav-linux-gnueabihf_sdk-buildroot

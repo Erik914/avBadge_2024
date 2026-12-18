@@ -8,15 +8,15 @@ extern "C" {
 #endif
 
 typedef struct {
-    double r;       // a fraction between 0 and 1
-    double g;       // a fraction between 0 and 1
-    double b;       // a fraction between 0 and 1
+  double r;  // a fraction between 0 and 1
+  double g;  // a fraction between 0 and 1
+  double b;  // a fraction between 0 and 1
 } rgb;
 
 typedef struct {
-    double h;       // angle in degrees
-    double s;       // a fraction between 0 and 1
-    double v;       // a fraction between 0 and 1
+  double h;  // angle in degrees
+  double s;  // a fraction between 0 and 1
+  double v;  // a fraction between 0 and 1
 } hsv;
 
 int rgbled_init(void);
@@ -26,14 +26,13 @@ int rgbled_set(unsigned int led, rgb color);
 #define LED_COUNT 20
 
 enum led_channel {
-    LED_RED = 0,
-    LED_GREEN = 1,
-    LED_BLUE = 2,
+  LED_RED = 0,
+  LED_GREEN = 1,
+  LED_BLUE = 2,
 
-    // Must be last
-    LED_CHANNELS
+  // Must be last
+  LED_CHANNELS
 };
-
 
 int rgbled_set(unsigned int led, rgb color);
 int rgbled_set_angle(double angle, rgb on_color, rgb off_color);

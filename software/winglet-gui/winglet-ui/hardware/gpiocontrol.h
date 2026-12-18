@@ -10,26 +10,25 @@ namespace WingletUI {
 
 class AppSettings;
 
-class GPIOControl : public QObject
-{
-    Q_OBJECT
-public:
-    explicit GPIOControl(QObject *parent);
-    ~GPIOControl();
+class GPIOControl : public QObject {
+  Q_OBJECT
+ public:
+  explicit GPIOControl(QObject* parent);
+  ~GPIOControl();
 
-private slots:
-    void externalAntennaChanged(bool extAnt);
-    void saoPowerEnChanged(bool powerEn);
-    void saoI2CPullEnChanged(bool pullEn);
+ private slots:
+  void externalAntennaChanged(bool extAnt);
+  void saoPowerEnChanged(bool powerEn);
+  void saoI2CPullEnChanged(bool pullEn);
 
-private:
-    struct gpiod_chip *gpioChip = NULL;
-    struct gpiod_line *extAntLine = NULL;
-    struct gpiod_line *saoPowerEnLine = NULL;
-    struct gpiod_line *saoI2CPullEnLine = NULL;
-    AppSettings *settings;
+ private:
+  struct gpiod_chip* gpioChip = NULL;
+  struct gpiod_line* extAntLine = NULL;
+  struct gpiod_line* saoPowerEnLine = NULL;
+  struct gpiod_line* saoI2CPullEnLine = NULL;
+  AppSettings* settings;
 };
 
-} // namespace WingletUI
+}  // namespace WingletUI
 
-#endif // WINGLETUI_GPIOCONTROL_H
+#endif  // WINGLETUI_GPIOCONTROL_H
